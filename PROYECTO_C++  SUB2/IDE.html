@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entornos de Desarrollo Integrados - IDE</title>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* VOLVER A CONTENIDOS */
+        .volver {
+            border-bottom: 1px solid #e0ddd8;
+            padding: 20px 30px;
+            background: #faf9f6;
+        }
+
+        .volver a {
+            text-decoration: none;
+            color: #232323;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: .3s;
+        }
+
+        .volver a:hover {
+            color: #a19f9d;
+            padding-left: 5px;
+        }
+
+        /* PALETA CREMA Y OSCURO (SINTONÍA CON LA PÁGINA ANTERIOR) */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f3ef;
+            color: #232323;
+        }
+
+        header {
+            background: #232323;
+            color: white;
+            padding: 60px 20px;
+        }
+
+        .header-contenido {
+            max-width: 800px;
+            margin: auto;
+            text-align: left;
+        }
+
+        header h1 {
+            margin: 0;
+            text-transform: uppercase;
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            padding-left: 10px;
+        }
+
+        header p {
+            color: #a19f9d;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin: 10px auto 0 auto;
+            max-width: 800px;
+            text-align: left;
+        }
+
+        .contenido {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .seccion-card {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            margin-bottom: 35px;
+            transition: transform 0.3s ease;
+            border: 1px solid #ebe7e1;
+            overflow: hidden;
+        }
+
+        .seccion-card:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: #232323;
+            font-weight: 400;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0eee9;
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #232323;
+            margin-top: 0;
+        }
+
+        p {
+            line-height: 1.8;
+            text-align: justify;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .imagen-seccion {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eadecc;
+        }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 1: SIMULADOR DE PANTALLA IDE (COMPONENTES)
+        ----------------------------------------------------------- */
+        .ide-simulador-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .ide-menu-componentes {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-componente {
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-componente:hover, .btn-componente.activo {
+            background: #232323;
+            color: white;
+            border-color: #232323;
+        }
+
+        .ide-visualizador {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 25px;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 220px;
+        }
+
+        .ide-titulo-pantalla {
+            color: #a19f9d;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ide-texto-dinamico {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 2: TARJETAS FLIP FIJAS CON CLIC (VENTAJAS)
+        ----------------------------------------------------------- */
+        .contenedor-grid-ventajas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+            perspective: 1000px;
+        }
+
+        .tarjeta-ventaja {
+            height: 180px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .tarjeta-ventaja.volteada {
+            transform: rotateY(180deg);
+        }
+
+        .cara-ventaja {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #eadecc;
+        }
+
+        .cara-ventaja.frontal {
+            background: #faf9f6;
+            color: #232323;
+            text-align: center;
+        }
+
+        .cara-ventaja.frontal h3 {
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        .cara-ventaja.frontal .hint {
+            font-size: 0.75rem;
+            color: #a19f9d;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cara-ventaja.posterior {
+            background: #232323;
+            color: #f4f3ef;
+            transform: rotateY(180deg);
+            text-align: justify;
+        }
+
+        .cara-ventaja.posterior p {
+            color: #dfdeda;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 3: SELECTOR DE PESTAÑAS (IDEs DE C++)
+        ----------------------------------------------------------- */
+        .tabs-plataformas {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0 15px 0;
+        }
+
+        .tab-ide {
+            flex: 1;
+            padding: 15px 10px;
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .tab-ide.activo, .tab-ide:hover {
+            background: #232323;
+            color: white;
+            border-color: #232323;
+        }
+
+        .panel-ide {
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            padding: 30px;
+            border-radius: 16px;
+            display: none;
+        }
+
+        .panel-ide.activo {
+            display: block;
+        }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 4: ESQUEMA DE FLUJO INTERACTIVO PASO A PASO
+        ----------------------------------------------------------- */
+        .contenedor-flujo {
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .linea-tiempo-pasos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .linea-tiempo-pasos::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #eadecc;
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .nodo-paso {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #eadecc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nodo-paso.activo {
+            background: #232323;
+            color: white;
+            border-color: #232323;
+            transform: scale(1.15);
+        }
+
+        .pantalla-flujo-info {
+            background: white;
+            border: 1px solid #eadecc;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .pantalla-flujo-info h4 {
+            margin: 0 0 8px 0;
+            color: #232323;
+            font-size: 1.1rem;
+        }
+
+        .pantalla-flujo-info p {
+            margin: 0;
+            text-align: center;
+            color: #666;
+        }
+
+        .controles-flujo {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* DISEÑO DE BOTONES GENERALES */
+        .btn-contenedor {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            background: #232323;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            background: #444;
+        }
+
+        .btn-secundario {
+            background: white;
+            color: #232323;
+            border: 1px solid #232323;
+        }
+
+        .btn-secundario:hover {
+            background: #f4f3ef;
+        }
+
+        @media (max-width: 768px) {
+            .ide-simulador-container, .contenedor-grid-ventajas, .tabs-plataformas {
+                grid-template-columns: 1fr;
+            }
+            .linea-tiempo-pasos {
+                flex-direction: column;
+                gap: 20px;
+                height: auto;
+            }
+            .linea-tiempo-pasos::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="volver">
+        <a href="javascript:history.back()">← Volver </a>
+    </div>
+
+    <header>
+        <div class="header-contenido">
+            <h1>ENTORNOS DE DESARROLLO (IDEs)</h1>
+            <p>Herramientas de Construcción de Software de Alto Rendimiento</p>
+        </div>
+    </header>
+
+    <div class="contenido">
+
+        <!-- SECCIÓN 1: ¿QUÉ ES UN IDE? -->
+        <div class="seccion-card">
+            <h2><span>🔍</span> 1. ¿Qué es un IDE?</h2>
+            <p>Un <strong>IDE</strong> (<em>Integrated Development Environment</em> o Entorno de Desarrollo Integrado) es una 
+                aplicación de software centralizada que empaqueta todas las herramientas indispensables que un programador necesita 
+                para fabricar programas informáticos de forma ágil, organizada y mucho más fácil.</p>
+            
+            <p>En lugar de usar un editor de texto simple, un compilador en consola externa y un depurador independiente, el IDE 
+                unifica todo dentro de un mismo espacio visual de trabajo gráfico.</p>
+            
+            <img class="imagen-seccion" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=950&q=80" 
+            alt="Espacio de trabajo elegante de programación">
+        </div>
+
+        <!-- SECCIÓN 2: ¿PARA QUÉ SIRVE UN IDE? (Y SU MULTIFUNCIÓN) -->
+        <div class="seccion-card">
+            <h2><span>🚀</span> 2. ¿Para qué sirve un IDE?</h2>
+            <p>La meta de un entorno de desarrollo consiste en gestionar todo el ciclo de vida del código fuente.
+                Sus funciones básicas se resumen en 5 acciones esenciales:</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-top: 20px;">
+                <div style="background:#faf9f6; padding: 20px; border-radius:12px; text-align:center; border: 1px solid #eadecc;">
+                    <div style="font-size:1.8rem; margin-bottom:5px;">✍️</div>
+                    <strong style="font-size:0.9rem;">Escribir Código</strong>
+                </div>
+                <div style="background:#faf9f6; padding: 20px; border-radius:12px; text-align:center; border: 1px solid #eadecc;">
+                    <div style="font-size:1.8rem; margin-bottom:5px;">🛠️</div>
+                    <strong style="font-size:0.9rem;">Editar Programas</strong>
+                </div>
+                <div style="background:#faf9f6; padding: 20px; border-radius:12px; text-align:center; border: 1px solid #eadecc;">
+                    <div style="font-size:1.8rem; margin-bottom:5px;">🔍</div>
+                    <strong style="font-size:0.9rem;">Detectar Errores</strong>
+                </div>
+                <div style="background:#faf9f6; padding: 20px; border-radius:12px; text-align:center; border: 1px solid #eadecc;">
+                    <div style="font-size:1.8rem; margin-bottom:5px;">⚙️</div>
+                    <strong style="font-size:0.9rem;">Compilar Lógica</strong>
+                </div>
+                <div style="background:#faf9f6; padding: 20px; border-radius:12px; text-align:center; border: 1px solid #eadecc;">
+                    <div style="font-size:1.8rem; margin-bottom:5px;">▶️</div>
+                    <strong style="font-size:0.9rem;">Ejecutar Software</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: COMPONENTES PRINCIPALES (INTERACTIVO INSPECCIONADOR) -->
+        <div class="seccion-card">
+            <h2><span>🧱</span> 3. Componentes Principales de un IDE</h2>
+            <p>Haz clic en los diferentes módulos de la izquierda para ver cómo cobran vida dentro del simulador integrado del IDE y entender cuál es su propósito real:</p>
+
+            <div class="ide-simulador-container">
+                <!-- Botonera -->
+                <div class="ide-menu-componentes">
+                    <button class="btn-componente activo" onclick="inspeccionarComponente(0, this)">📄 Editor de Código</button>
+                    <button class="btn-componente" onclick="inspeccionarComponente(1, this)">⚙️ Compilador Integrado</button>
+                    <button class="btn-componente" onclick="inspeccionarComponente(2, this)">🐛 Depurador (Debugger)</button>
+                    <button class="btn-componente" onclick="inspeccionarComponente(3, this)">🖥️ Consola o Terminal</button>
+                </div>
+
+                <!-- Monitor del Simulador -->
+                <div class="ide-visualizador">
+                    <div class="ide-titulo-pantalla" id="idePantallaTitulo">Visor: Editor de Código</div>
+                    <div class="ide-texto-dinamico" id="idePantallaTexto">
+                        <span style="color:#66d9ef;">#include</span> <span style="color:#e6db74;">&lt;iostream&gt;</span><br>
+                        <span style="color:#f92672;">int</span> <span style="color:#a6e22e;">main</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;std::cout &lt;&lt; <span style="color:#e6db74;">"Escribiendo código con resaltado sintáctico..."</span>;<br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: VENTAJAS DE UTILIZAR UN IDE (TARJETAS CLICK FLIP) -->
+        <div class="seccion-card">
+            <h2><span>🌟</span> 4. Ventajas de Utilizar un IDE</h2>
+            <p>El uso de estas suites automatiza el desarrollo. Haz clic sobre cada beneficio fundamental para voltear la tarjeta y 
+                descubrir los detalles:</p>
+
+            <div class="contenedor-grid-ventajas">
+                <!-- Ventaja 1 -->
+                <div class="tarjeta-ventaja" onclick="voltearVentaja(this)">
+                    <div class="cara-ventaja frontal">
+                        <h3>📈 Mayor Productividad</h3>
+                        <div class="hint">Clic para inspeccionar ⟳</div>
+                    </div>
+                    <div class="cara-ventaja posterior">
+                        <p>Completa automáticamente comandos repetitivos, sugiere fragmentos de estructuras completas y evita tener 
+                            que saltar entre diferentes ventanas del sistema operativo.</p>
+                    </div>
+                </div>
+
+                <!-- Ventaja 2 -->
+                <div class="tarjeta-ventaja" onclick="voltearVentaja(this)">
+                    <div class="cara-ventaja frontal">
+                        <h3>🚨 Detección de Errores</h3>
+                        <div class="hint">Clic para inspeccionar ⟳</div>
+                    </div>
+                    <div class="cara-ventaja posterior">
+                        <p>Te avisa en tiempo real si olvidaste colocar un punto y coma (<code>;</code>) o si escribiste mal una 
+                            variable antes de realizar el proceso de compilación total.</p>
+                    </div>
+                </div>
+
+                <!-- Ventaja 3 -->
+                <div class="tarjeta-ventaja" onclick="voltearVentaja(this)">
+                    <div class="cara-ventaja frontal">
+                        <h3>📁 Organización del Código</h3>
+                        <div class="hint">Clic para inspeccionar ⟳</div>
+                    </div>
+                    <div class="cara-ventaja posterior">
+                        <p>Administra con árboles visuales de archivos carpetas completas, librerías, dependencias externas y 
+                            recursos gráficos de un proyecto sin perder nada de vista.</p>
+                    </div>
+                </div>
+
+                <!-- Ventaja 4 -->
+                <div class="tarjeta-ventaja" onclick="voltearVentaja(this)">
+                    <div class="cara-ventaja frontal">
+                        <h3>⚡ Facilidad para Compilar/Ejecutar</h3>
+                        <div class="hint">Clic para inspeccionar ⟳</div>
+                    </div>
+                    <div class="cara-ventaja posterior">
+                        <p>Traduce todo tu código humano a ejecutable de máquina de forma transparente con solo presionar un botón 
+                            centralizado (normalmente un icono de Play).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 5: IDEs MÁS UTILIZADOS PARA C++ (SELECTOR DE PESTAÑAS VISUAL) -->
+        <div class="seccion-card">
+            <h2><span>🛠️</span> 5. IDEs más Utilizados para C++</h2>
+            <p>Explora cuáles son los entornos de ingeniería de software más valorados dentro de la industria académica y comercial 
+                para estructurar proyectos en C++:</p>
+
+            <div class="tabs-plataformas">
+                <div class="tab-ide activo" onclick="cambiarIdeTab(0)">Code::Blocks</div>
+                <div class="tab-ide" onclick="cambiarIdeTab(1)">Dev-C++</div>
+                <div class="tab-ide" onclick="cambiarIdeTab(2)">Visual Studio</div>
+                <div class="tab-ide" onclick="cambiarIdeTab(3)">VS Code</div>
+            </div>
+
+            <!-- Panel 1 -->
+            <div id="panel-cb" class="panel-ide activo">
+                <h3>🧱 Code::Blocks</h3>
+                <p>Un entorno de desarrollo de código abierto altamente flexible configurado especialmente para aprender C y C++. 
+                    Es ligero, expandible mediante plugins y corre de forma idéntica en Windows, Linux y Mac OS.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1629654297299-c8506221ca97?auto=format&fit=crop&w=900&q=80" 
+                alt="Pantalla de desarrollo ligera">
+            </div>
+
+            <!-- Panel 2 -->
+            <div id="panel-dev" class="panel-ide">
+                <h3>🦖 Dev-C++</h3>
+                <p>Un IDE clásico, ligero y sumamente popular en entornos escolares. Ideal para estudiantes que inician debido a que viene preconfigurado de forma empaquetada lista para compilar códigos sencillos sin configurar rutas complicadas.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=900&q=80" 
+                alt="Código estructurado en pantalla limpia">
+            </div>
+
+            <!-- Panel 3 -->
+            <div id="panel-vs" class="panel-ide">
+                <h3>🏢 Microsoft Visual Studio</h3>
+                <p>Una suite empresarial monstruosa e increíblemente potente. Es la herramienta premium por excelencia para videojuegos de alto presupuesto y aplicaciones industriales pesadas que requieren un rastreo analítico de hardware implacable.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1587620962725-abab7fe55159?auto=format&fit=crop&w=900&q=80" alt="PC Gamer y desarrollo industrial de software">
+            </div>
+
+            <!-- Panel 4 -->
+            <div id="panel-vsc" class="panel-ide">
+                <h3>⚡ Visual Studio Code</h3>
+                <p>El editor de código moderno más utilizado del planeta. Al instalarle extensiones específicas para C++, se convierte en un entorno interactivo veloz, estético, altamente personalizable y amado por desarrolladores de todo el mundo.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=900&q=80" alt="Diseño de software minimalista moderno">
+            </div>
+        </div>
+
+        <!-- SECCIÓN 6: EJEMPLO DE USO (ESQUEMA DE FLUJO INTERACTIVO) -->
+        <div class="seccion-card">
+            <h2><span>🔄</span> 6. Esquema Dinámico: Flujo de Uso de un IDE</h2>
+            <p>Usa los controles interactivos de abajo para avanzar de forma secuencial por los nodos lógicos del ciclo que recorre un 
+                desarrollador al compilar un programa:</p>
+
+            <div class="contenedor-flujo">
+                <div class="linea-tiempo-pasos">
+                    <div class="nodo-paso activo" onclick="irAlPasoFlujo(1)">1</div>
+                    <div class="nodo-paso" onclick="irAlPasoFlujo(2)">2</div>
+                    <div class="nodo-paso" onclick="irAlPasoFlujo(3)">3</div>
+                    <div class="nodo-paso" onclick="irAlPasoFlujo(4)">4</div>
+                    <div class="nodo-paso" onclick="irAlPasoFlujo(5)">5</div>
+                </div>
+
+                <div class="pantalla-flujo-info">
+                    <h4 id="flujoTitulo">Fase 1: Escribir Código</h4>
+                    <p id="flujoDescripcion">El programador teclea las sentencias e instrucciones en el editor de texto estructurado de 
+                        la suite.</p>
+                </div>
+
+                <div class="controles-flujo">
+                    <button class="btn btn-secundario" onclick="cambiarPasoFlujo(-1)">Anterior</button>
+                    <button class="btn" onclick="cambiarPasoFlujo(1)">Siguiente Paso</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTÓN DE NAVEGACIÓN PRINCIPAL -->
+        <div class="btn-contenedor">
+            <a class="btn" href="Conocimientos.html#contenidos">⬅ Regresar al inicio</a>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS LÓGICOS DE INTERACTIVIDAD -->
+    <script>
+        // 1. LÓGICA DEL INSPECCIONADOR DE COMPONENTES DEL IDE
+        const datosComponentes = [
+            {
+                titulo: "Visor: Editor de Código",
+                html: `<span style="color:#66d9ef;">#include</span> <span style="color:#e6db74;">&lt;iostream&gt;</span><br><span style="color:#f92672;">int</span> <span style="color:#a6e22e;">main</span>() {<br>&nbsp;&nbsp;&nbsp;&nbsp;std::cout &lt;&lt; <span style="color:#e6db74;">"Escribiendo código con resaltado sintáctico..."</span>;<br>}`
+            },
+            {
+                titulo: "Visor: Compilador Integrado",
+                html: `<span style="color:#a6e22e;">[COMPILANDO...]</span> Generando árbol de sintaxis abstracta...<br>Traduciendo directivas de preprocesador...<br><span style="color:#66d9ef;">Éxito:</span> Código traducido correctamente a binario ejecutable (.exe).`
+            },
+            {
+                titulo: "Visor: Depurador (Debugger)",
+                html: `<span style="color:#f92672;">[MODO DEPURACIÓN]</span> Analizando variables en memoria...<br>Línea 4 ejecutada sin fugas de datos.<br><span style="color:#a19f9d;">Puntos de interrupción: 0 activos. Todo estable.</span>`
+            },
+            {
+                titulo: "Visor: Consola / Terminal",
+                html: `<span style="color:#fff;">C:\\Proyectos\\C++\\programa.exe</span><br><br>Escribiendo código con resaltado sintáctico...<br><br><span style="color:#a19f9d;">Process returned 0 (0x0) execution time : 0.042 s</span>`
+            }
+        ];
+
+        function inspeccionarComponente(indice, boton) {
+            // Quitar clase activa de botones
+            const botones = document.querySelectorAll('.btn-componente');
+            botones.forEach(btn => btn.classList.remove('activo'));
+            
+            // Añadir activa al actual
+            boton.classList.add('activo');
+            
+            // Reemplazar textos en el visor
+            document.getElementById('idePantallaTitulo').innerText = datosComponentes[indice].titulo;
+            document.getElementById('idePantallaTexto').innerHTML = datosComponentes[indice].html;
+        }
+
+        // 2. LÓGICA DE LAS TARJETAS FLIP (VENTAJAS) - FIJAS CON CLICK
+        function voltearVentaja(tarjeta) {
+            tarjeta.classList.toggle('volteada');
+        }
+
+        // 3. LÓGICA DEL SELECTOR DE PLATAFORMAS (IDEs C++)
+        function cambiarIdeTab(indice) {
+            const tabs = document.querySelectorAll('.tab-ide');
+            const paneles = document.querySelectorAll('.panel-ide');
+            
+            tabs.forEach(t => t.classList.remove('activo'));
+            paneles.forEach(p => p.classList.remove('activo'));
+            
+            tabs[indice].classList.add('activo');
+            paneles[indice].classList.add('activo');
+        }
+
+        // 4. LÓGICA DEL ESQUEMA PASO A PASO (FLUJO DE USO)
+        let pasoActualFlujo = 1;
+        const datosFlujo = {
+            1: { titulo: "Fase 1: Escribir Código", desc: "El programador teclea las sentencias e instrucciones estructuradas en el editor de texto." },
+            2: { titulo: "Fase 2: Guardar Proyecto", desc: "Se salvan los archivos fuentes en el almacenamiento con extensiones específicas como '.cpp' para conservar los cambios." },
+            3: { titulo: "Fase 3: Compilar Lógica", desc: "El entorno invoca al compilador interno para validar que no existan errores y transformar las líneas a código máquina nativo." },
+            4: { titulo: "Fase 4: Ejecutar Programa", desc: "El IDE lanza el archivo ejecutable binario enlazándolo directamente con los recursos del procesador." },
+            5: { titulo: "Fase 5: Ver Resultados", desc: "Se despliega la consola o interfaz gráfica final mostrando el comportamiento de la solución construida." }
+        };
+
+        function cambiarPasoFlujo(direccion) {
+            pasoActualFlujo += direccion;
+            if (pasoActualFlujo > 5) pasoActualFlujo = 1;
+            if (pasoActualFlujo < 1) pasoActualFlujo = 5;
+            actualizarInterfazFlujo();
+        }
+
+        function irAlPasoFlujo(paso) {
+            pasoActualFlujo = paso;
+            actualizarInterfazFlujo();
+        }
+
+        function actualizarInterfazFlujo() {
+            const nodos = document.querySelectorAll('.nodo-paso');
+            nodos.forEach((nodo, idx) => {
+                if (idx + 1 === pasoActualFlujo) {
+                    nodo.classList.add('activo');
+                } else {
+                    nodo.classList.remove('activo');
+                }
+            });
+
+            document.getElementById('flujoTitulo').innerText = datosFlujo[pasoActualFlujo].titulo;
+            document.getElementById('flujoDescripcion').innerText = datosFlujo[pasoActualFlujo].desc;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Clínica de Errores C++ (15 Casos)</title>
+    <style>
+        :root {
+            --bg: #fdfdfd;
+            --texto: #1c1917;
+            --dorado: #8c7853;
+            --dorado-oscuro: #6e5d3f;
+            --card-bg: #ffffff;
+            --linea: #e7e5e4;
+            --rojo: #dc2626;
+            --verde: #16a34a;
+            --consola-bg: #141416;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--texto); padding: 30px 15px; }
+
+        .contenedor { max-width: 1200px; margin: 0 auto; }
+
+        header { text-align:
+             center; margin-bottom: 35px; 
+            }
+
+        header h1 { 
+            font-size: 2.8rem; 
+            font-weight: 300; 
+            letter-spacing: 3px; 
+            text-transform: uppercase; 
+            color: var(--texto); 
+            margin-bottom: 10px;
+        }
+
+        header p { 
+            color: #6b7280; 
+            margin-top: 6px; 
+            font-size: 1.1rem; 
+        }
+
+        header::after{
+            content:'';
+            display:block;
+            width:120px;
+            height:3px;
+            background: var(--dorado);
+            margin:15px auto;
+            border-radius:20px;
+        }
+
+        /* Botón de navegación interna */
+        .btn-regresar-hub {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: var(--texto);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .btn-regresar-hub:hover {
+            background: var(--dorado);
+            transform: translateX(-4px);
+        }
+
+        /* --- VISTA 1: GRID DE LOS 15 ERRORES --- */
+        .seccion-hub { display: block; animation: fadin 0.4s ease; }
+        
+        .grid-casos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .tarjeta-caso {
+            background: var(--card-bg);
+            border: 1px solid var(--linea);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            border-radius:16px;
+        }
+
+        .tarjeta-caso:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(140, 120, 83, 0.15);
+            border-color: var(--dorado);
+        }
+
+        .tag-tipo {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            width: fit-content;
+            margin-bottom: 10px;
+        }
+        .tag-sintaxis { background: #fee2e2; color: #ef4444; }
+        .tag-estructura { background: #ffedd5; color: #f97316; }
+        .tag-logica { background: #e0f2fe; color: #0284c7; }
+        .tag-memoria { background: #f3e8ff; color: #a855f7; }
+
+        .tarjeta-caso h3 {
+            font-size: 1.1rem; 
+            margin-bottom: 6px; 
+            font-weight: 600; 
+        }
+
+        .tarjeta-caso p { 
+            color: #4b5563; 
+            font-size: 0.88rem; 
+            line-height: 1.4; 
+            margin-bottom: 15px; 
+        }
+
+        .num-identificador {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f3f4f6;
+            z-index: 1;
+        }
+
+        .btn-abrir-lab {
+            background: #fafafa;
+            border: 1px solid var(--linea);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            color: #4b5563;
+        }
+        .tarjeta-caso:hover .btn-abrir-lab {
+            background: var(--dorado);
+            color: white;
+            border-color: var(--dorado);
+        }
+
+        /* --- VISTA 2: LABORATORIO DINÁMICO --- */
+        .seccion-laboratorio { display: none; animation: fadin 0.4s ease; }
+        
+        .panel-clinico {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--linea);
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        @media (max-width: 900px) { .panel-clinico { grid-template-columns: 1fr; } }
+
+        .bloque-codigo-falla {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 15px 0;
+            position: relative;
+            white-space: pre-wrap;
+        }
+
+        .linea-roja { background: rgba(220, 38, 38, 0.25); border-left: 4px solid var(--rojo); display: block; padding-left: 4px; }
+        .linea-verde { background: rgba(22, 163, 74, 0.25); border-left: 4px solid var(--verde); display: block; padding-left: 4px; }
+
+        .btn-curar {
+            background: var(--dorado);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(140, 120, 83, 0.2);
+            transition: all 0.2s;
+        }
+        .btn-curar:hover { background: var(--dorado-oscuro); }
+
+        .consola-dev {
+            background: var(--consola-bg);
+            color: #f87171;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            min-height: 160px;
+            white-space: pre-line;
+            border: 1px solid #2d2d30;
+            line-height: 1.4;
+        }
+        .consola-dev.limpia { color: #4ade80; }
+
+        .img-quirurgica {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        @keyframes fadin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-regresar-principal{
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #8c7853;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            z-index: 999;
+            transition: .3s;
+        }
+
+        .btn-regresar-principal:hover{
+            background: #6e5d3f;
+            transform: translateX(-3px);
+        }
+
+        .contador-casos{
+            display:inline-block;
+            margin-top:15px;
+            background:#f5f5f4;
+            padding:10px 18px;
+            border-radius:30px;
+            font-size:.9rem;
+            font-weight:600;
+            color:#6e5d3f;
+        }
+        
+        @keyframes cura{
+            0%{
+                transform:scale(.95);
+                opacity:.5;    
+            }
+            100%{
+                transform:scale(1);
+                opacity:1;
+            }
+        }
+
+        .tip-programador{
+            margin-top:20px;
+            background:#fafaf9;
+            border-left:5px solid var(--dorado);
+            padding:15px;
+            border-radius:8px;
+            display:none;
+        }
+
+        .barra-progreso{
+            width:100%;
+            height:10px;
+            background:#ececec;
+            border-radius:20px;
+            overflow:hidden;
+            margin-bottom:25px;
+        }
+
+        .progreso{
+            width:0%;
+            height:100%;
+            background:var(--dorado);
+            transition:.4s;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Botón de Retorno de Contenidos -->
+    <button class="btn-regresar-hub" id="btnMenuPrincipal" onclick="regresarAlHubMain()">
+        ← Regresar al Panel General
+    </button>
+
+    <button class="btn-regresar-principal" onclick="window.location.href='Conocimientos.html#contenidos'">
+        ⬅ Volver al Inicio
+    </button>
+
+
+    <!-- PANTALLA 1: DASHBOARD CENTRAL -->
+    <div id="vista-hub" class="seccion-hub">
+        <header>
+            <h1>Clínica Avanzada de Código C++</h1>
+            <p>Monitoreo, diagnóstico y tratamiento en tiempo real de las 15 patologías de compilación más comunes</p>
+        </header>
+
+        <div class="contador-casos">
+            15 Casos Clínicos Disponibles
+        </div>
+
+        <div class="grid-casos" id="contenedor-tarjetas-dinamicas"></div>
+    </div>
+
+    <div class="barra-progreso">
+        <div class="progreso" id="progreso"></div>
+    </div>
+
+    <!-- PANTALLA 2: LABORATORIO DE OPERACIONES -->
+    <div id="vista-laboratorio" class="seccion-laboratorio">
+        <div class="panel-clinico">
+            
+            <!-- Zona Izquierda: Operación de Código -->
+            <div>
+                <h2 id="lab-titulo">Tratamiento de Error</h2>
+                <p id="lab-sintoma" style="color:#555; margin-top:6px; font-size:0.95rem; background:#f5f5f4; padding:12px; border-radius:6px;"></p>
+                
+                <h3 style="margin-top: 20px; font-size: 1rem; font-weight: 600;">Estructura en Quirófano:</h3>
+                <div class="bloque-codigo-falla" id="lab-codigo-caja"></div>
+                
+                <button class="btn-curar" id="btnInyectarSolucion" onclick="ejecutarCuraDinamica()">🔧 Inyectar Solución de Sintaxis</button>
+                <div id="aprendizajeExtra" class="tip-programador"></div>
+            </div>
+
+            <!-- Zona Derecha: Reporte de Dev-C++ -->
+            <div>
+                <h3 style="font-size: 1rem; margin-bottom: 10px; font-weight: 600;">Bitácora del Compilador (Dev-C++):</h3>
+                <div class="consola-dev" id="lab-consola"></div>
+                
+                <img id="lab-imagen" src="" alt="Tech Visual" class="img-quirurgica">
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const baseErrores = {
+        1: {
+            titulo: "Punto y coma faltante",
+            cat: "sintaxis",
+            resumen: "El olvido más famoso. Bloquea la transición de instrucciones.",
+            sintoma: "error: expected ';' before token. Indica que la línea previa quedó abierta.",
+            codigoRoto: "int main() {\n    int a = 5\n<span class='linea-roja'>    cout &lt;&lt; a;</span>\n    return 0;\n}",
+            codigoSano: "int main() {\n    int a = 5;<span class='linea-verde'> // ¡Punto y coma repuesto!</span>\n    cout &lt;&lt; a;\n    return 0;\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: expected ';' before 'cout'\nIn function 'int main()':\nLine 3: verificar cierres térmicos.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Compilation completed safely.\n• Output: 5\n• Process exited with value 0.",
+            img: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?q=80&w=450&auto=format&fit=crop"
+        },
+        2: {
+            titulo: "Llaves asimétricas",
+            cat: "estructura",
+            resumen: "Falta de correspondencia entre aperturas '{' y cierres '}'.",
+            sintoma: "error: expected '}' at end of input. El compilador llegó al final esperando un cierre.",
+            codigoRoto: "int main() {\n    if(true) {\n        cout &lt;&lt; \"Ok\";\n<span class='linea-roja'>} // Falta la llave del main</span>",
+            codigoSano: "int main() {\n    if(true) {\n        cout &lt;&lt; \"Ok\";\n    }\n<span class='linea-verde'>} // ¡Estructura balanceada!</span>",
+            logError: "[Dev-C++ Log - FAILED]\n• error: expected '}' at end of input\n• Note: Revisa la correspondencia del bloque inicial.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Estructura cerrada.\n• Output: Ok",
+            img: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=450&auto=format&fit=crop"
+        },
+        3: {
+            titulo: "Variable indocumentada",
+            cat: "memoria",
+            resumen: "Uso de un contenedor sin declaración de tipo previa.",
+            sintoma: "error: 'x' was not declared in this scope. C++ exige saber el tipo de dato.",
+            codigoRoto: "int main() {\n<span class='linea-roja'>    limite = 100;</span>\n    cout &lt;&lt; limite;\n    return 0;\n}",
+            codigoSano: "int main() {\n<span class='linea-verde'>    int limite = 100; // Tipo asignado</span>\n    cout &lt;&lt; limite;\n    return 0;\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: 'limite' was not declared in this scope\n• ¿Olvidaste definir si es int, float o char?",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• RAM reservada correctamente.\n• Output: 100",
+            img: "https://images.unsplash.com/photo-1618401471353-b98aedd07871?q=80&w=450&auto=format&fit=crop"
+        },
+        4: {
+            titulo: "Case huérfano",
+            cat: "logica",
+            resumen: "Colocar etiquetas de opción fuera de un bloque Switch.",
+            sintoma: "error: case label not within a switch statement. Ilegal en menús.",
+            codigoRoto: "int main() {\n    int opc = 1;\n<span class='linea-roja'>    case 1:</span>\n        cout &lt;&lt; \"Menú\";\n    return 0;\n}",
+            codigoSano: "int main() {\n    int opc = 1;\n<span class='linea-verde'>    switch(opc) {</span>\n        case 1:\n            cout &lt;&lt; \"Menú\";\n<span class='linea-verde'>    }</span>\n    return 0;\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: case label not within a switch statement\n• Línea 3 aislada de una compuerta de control.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Estructura switch integrada.\n• Output: Menú",
+            img: "https://images.unsplash.com/photo-1607799279861-4dd421887fb3?q=80&w=450&auto=format&fit=crop"
+        },
+        5: {
+            titulo: "Librería fantasma",
+            cat: "sintaxis",
+            resumen: "Omitir la inclusión de la cabecera iostream.",
+            sintoma: "error: 'cout' was not declared in this scope. Sin iostream no hay flujos.",
+            codigoRoto: "<span class='linea-roja'>// Falta el #include</span>\nint main() {\n    cout &lt;&lt; \"Hola\";\n    return 0;\n}",
+            codigoSano: "<span class='linea-verde'>#include &lt;iostream&gt;</span>\nusing namespace std;\nint main() {\n    cout &lt;&lt; \"Hola\";\n    return 0;\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: 'cout' was not declared\n• note: ¿Falta #include <iostream>?",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Cabeceras cargadas.\n• Output: Hola",
+            img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=450&auto=format&fit=crop"
+        },
+        6: {
+            titulo: "Ignorar el Namespace",
+            cat: "sintaxis",
+            resumen: "Omitir la declaración std para las salidas estándar.",
+            sintoma: "error: 'cout' was not declared (suggested alternative 'std::cout').",
+            codigoRoto: "#include &lt;iostream&gt;\n<span class='linea-roja'>// Falta using namespace std;</span>\nint main() {\n    cout &lt;&lt; \"Test\";\n}",
+            codigoSano: "#include &lt;iostream&gt;\n<span class='linea-verde'>using namespace std;</span>\nint main() {\n    cout &lt;&lt; \"Test\";\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: 'cout' was not declared in this scope\n• note: standard outputs are in the std namespace.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Namespace inyectado.\n• Output: Test",
+            img: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=450&auto=format&fit=crop"
+        },
+        7: {
+            titulo: "Falta de ortografía en comandos",
+            cat: "sintaxis",
+            resumen: "C++ es estricto con las mayúsculas y minúsculas (Case-sensitive).",
+            sintoma: "error: 'Cout' was not declared. Confundir minúsculas del estándar.",
+            codigoRoto: "int main() {\n<span class='linea-roja'>    Cout &lt;&lt; \"Error\";</span>\n    return 0;\n}",
+            codigoSano: "int main() {\n<span class='linea-verde'>    cout &lt;&lt; \"Error\"; // c minúscula</span>\n    return 0;\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: 'Cout' was not declared. Did you mean 'cout'?",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Sintaxis normalizada.\n• Output: Error",
+            img: "https://images.unsplash.com/photo-1605379399642-870262d3d051?q=80&w=450&auto=format&fit=crop"
+        },
+        8: {
+            titulo: "Efecto Cascada en Switch",
+            cat: "logica",
+            resumen: "Olvidar colocar la sentencia 'break' al cerrar un case.",
+            sintoma: "Falla lógica. Se ejecutan todas las opciones encadenadas sin control.",
+            codigoRoto: "switch(1) {\n<span class='linea-roja'>    case 1: cout &lt;&lt; \"Uno\"; // Falta break</span>\n    case 2: cout &lt;&lt; \"Dos\";\n}",
+            codigoSano: "switch(1) {\n    case 1: cout &lt;&lt; \"Uno\";\n<span class='linea-verde'>            break; // Aislado</span>\n    case 2: cout &lt;&lt; \"Dos\";\n}",
+            logError: "[Warning - Logical Fallacy]\n• Exceso de flujos. Rompimiento de exclusividad de menú.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Comportamiento controlado.\n• Output: Uno",
+            img: "https://images.unsplash.com/photo-1516116211223-5c359a36298a?q=80&w=450&auto=format&fit=crop"
+        },
+        9: {
+            titulo: "Desborde de Array (Index)",
+            cat: "memoria",
+            resumen: "Acceder a una posición superior al tamaño declarado.",
+            sintoma: "Comportamiento indefinido o violación de segmento RAM.",
+            codigoRoto: "int arr[3] = {10, 20, 30};\n<span class='linea-roja'>cout &lt;&lt; arr[3]; // ¡No existe el índice 3!</span>",
+            codigoSano: "int arr[3] = {10, 20, 30};\n<span class='linea-verde'>cout &lt;&lt; arr[2]; // Última posición válida (0,1,2)</span>",
+            logError: "[Dev-C++ Runtime Warning]\n• Array index out of bounds. Extracción de basura de memoria.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Índice dentro de rangos base 0.\n• Output: 30",
+            img: "https://images.unsplash.com/photo-1504639725590-34d0984388bd?q=80&w=450&auto=format&fit=crop"
+        },
+        10: {
+            titulo: "Redeclaración de Identificador",
+            cat: "memoria",
+            resumen: "Crear dos variables con el mismo nombre en la misma zona.",
+            sintoma: "error: redeclaration of 'int edad'. Confunde las direcciones de memoria.",
+            codigoRoto: "int edad = 15;\n<span class='linea-roja'>float edad = 1.70; // Mismo nombre</span>",
+            codigoSano: "int edad = 15;\n<span class='linea-verde'>float estatura = 1.70; // Identificador exclusivo</span>",
+            logError: "[Dev-C++ Log - FAILED]\n• error: redeclaration of 'int edad' previously declared here.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Variables mapeadas de forma única.",
+            img: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=450&auto=format&fit=crop"
+        },
+        11: {
+            titulo: "Cadenas de texto abiertas",
+            cat: "sintaxis",
+            resumen: "Omitir las comillas de cierre en un bloque literal de texto.",
+            sintoma: "error: missing terminating \" character. El texto se desborda.",
+            codigoRoto: "<span class='linea-roja'>cout &lt;&lt; \"Hola mundo; // Falta comilla</span>",
+            codigoSano: "cout &lt;&lt; \"Hola mundo\"<span class='linea-verde'>; // Cadena cerrada</span>",
+            logError: "[Dev-C++ Log - FAILED]\n• error: missing terminating \" character before end of line.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Texto delimitado.\n• Output: Hola mundo",
+            img: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=450&auto=format&fit=crop"
+        },
+        12: {
+            titulo: "Asignación en vez de Igualdad",
+            cat: "logica",
+            resumen: "Usar un solo `=` en condicionales en lugar del operador `==`.",
+            sintoma: "El condicional evalúa siempre como verdadero, ignorando la lógica.",
+            codigoRoto: "<span class='linea-roja'>if(nota = 10) { // Fuerza el valor 10</span>\n    cout &lt;&lt; \"Excelente\";\n}",
+            codigoSano: "<span class='linea-verde'>if(nota == 10) { // Compara equivalencia</span>\n    cout &lt;&lt; \"Excelente\";\n}",
+            logError: "[Dev-C++ Warning]\n• suggest parentheses around assignment used as truth value.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Operador de comparación correcto.",
+            img: "https://images.unsplash.com/photo-1618401471353-b98aedd07871?q=80&w=450&auto=format&fit=crop"
+        },
+        13: {
+            titulo: "Paréntesis Desbalanceados",
+            cat: "estructura",
+            resumen: "No cerrar las cápsulas de condiciones en sentencias de control.",
+            sintoma: "error: expected ')' before '}' token.",
+            codigoRoto: "<span class='linea-roja'>if(x &gt; 5   { // Falta paréntesis de cierre</span>\n    cout &lt;&lt; \"Mayor\";\n}",
+            codigoSano: "if(x &gt; 5<span class='linea-verde'>)</span> { \n    cout &lt;&lt; \"Mayor\";\n}",
+            logError: "[Dev-C++ Log - FAILED]\n• error: expected ')' before '{' token on line 3.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Condición bien delimitada.",
+            img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=450&auto=format&fit=crop"
+        },
+        14: {
+            titulo: "La función main perdida",
+            cat: "estructura",
+            resumen: "Escribir incorrectamente el nombre del motor de arranque.",
+            sintoma: "error: undefined reference to 'WinMain' o 'main'. El enlazador se pierde.",
+            codigoRoto: "<span class='linea-roja'>int mian() { // Error tipográfico</span>\n    return 0;\n}",
+            codigoSano: "<span class='linea-verde'>int main() { // Punto de acceso real</span>\n    return 0;\n}",
+            logError: "[Linker Error]\n• id returned 1 exit status\n• error: undefined reference to 'main'.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Núcleo inicializado correctamente.",
+            img: "https://images.unsplash.com/photo-1607799279861-4dd421887fb3?q=80&w=450&auto=format&fit=crop"
+        },
+        15: {
+            titulo: "Colisión de Tipos (Mismatch)",
+            cat: "sintaxis",
+            resumen: "Meter texto dentro de un contenedor numérico.",
+            sintoma: "error: invalid conversion from 'const char*' to 'int'.",
+            codigoRoto: "<span class='linea-roja'>int valor = \"Hola\"; // Conflicto de tipo</span>",
+            codigoSano: "<span class='linea-verde'>string valor = \"Hola\"; // Tipo compatible</span>",
+            logError: "[Dev-C++ Log - FAILED]\n• error: invalid conversion from 'const char*' to 'int'.",
+            logSano: "[Dev-C++ Log - SUCCESS]\n• Tipado fuerte respetado.",
+            img: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=450&auto=format&fit=crop"
+        }
+    };
+
+    let casoActivoId = null;
+
+    function inicializarClinica() {
+        const grid = document.getElementById('contenedor-tarjetas-dinamicas');
+        grid.innerHTML = "";
+
+        Object.keys(baseErrores).forEach(id => {
+            const err = baseErrores[id];
+            const card = document.createElement('div');
+            card.className = "tarjeta-caso";
+            card.setAttribute('onclick', `abrirSeccionLaboratorio('${id}')`);
+            
+            card.innerHTML = `
+                <div class="num-identificador">#${String(id).padStart(2, '0')}</div>
+                <div>
+                    <span class="tag-tipo tag-${err.cat}">${err.cat}</span>
+                    <h3>${err.titulo}</h3>
+                    <p>${err.resumen}</p>
+                </div>
+                <button class="btn-abrir-lab">Operar Caso</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function abrirSeccionLaboratorio(id) {
+        casoActivoId = id;
+        const err = baseErrores[id];
+
+        document.getElementById('vista-hub').style.display = 'none';
+        document.getElementById('vista-laboratorio').style.display = 'block';
+        document.getElementById('btnMenuPrincipal').style.display = 'flex';
+
+        document.querySelector('.btn-regresar-principal').style.display='none';
+        document.getElementById('progreso').style.width = (id/15)*100 + '%';
+        document.getElementById('lab-titulo').innerText = `Caso #${String(id).padStart(2, '0')}: ${err.titulo}`;
+        document.getElementById('lab-sintoma').innerHTML = `<strong>Análisis Clínico:</strong> ${err.sintoma}`;
+        document.getElementById('lab-codigo-caja').innerHTML = err.codigoRoto;
+        
+        const consola = document.getElementById('lab-consola');
+        consola.className = "consola-dev";
+        consola.innerText = err.logError;
+
+        document.getElementById('lab-imagen').src = err.img;
+        document.getElementById('btnInyectarSolucion').style.display = 'block';
+    }
+
+    function regresarAlHubMain() {
+        document.querySelector('.btn-regresar-principal').style.display='block';
+        document.getElementById('vista-laboratorio').style.display = 'none';
+        document.getElementById('btnMenuPrincipal').style.display = 'none';
+        document.getElementById('vista-hub').style.display = 'block';
+        casoActivoId = null;
+    }
+
+    function ejecutarCuraDinamica() {
+        if(!casoActivoId) return;
+        const err = baseErrores[casoActivoId];
+
+        document.getElementById('lab-codigo-caja').innerHTML = err.codigoSano;
+
+        const consola = document.getElementById('lab-consola');
+        consola.className = "consola-dev limpia";
+        consola.innerText = err.logSano;
+
+        document.getElementById('btnInyectarSolucion').style.display = 'none';
+        document.getElementById('lab-codigo-caja').style.animation = 'cura .8s ease';
+    }
+
+    window.onload = inicializarClinica;
+
+
+</script>
+
+</body>
+</html>

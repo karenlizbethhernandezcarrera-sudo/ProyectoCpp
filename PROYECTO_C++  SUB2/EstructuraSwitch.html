@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estructura de Control: Switch Case</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+        :root {
+            --fondo: #fcfbfa;
+            --texto: #121214;
+            --tarjeta-bg: #ffffff;
+            --acento: #5c788e; /* Azul grisáceo para diferenciarlo del módulo anterior */
+            --acento-hover: #475e70;
+            --codigo-bg: #18181b;
+            --linea: #e4e4e7;
+            --exito: #10b981;
+            --diagrama-bg: #f4f4f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--fondo); color: var(--texto); padding: 40px 20px; font-family: 'Inter', system-ui, sans-serif; line-height: 1.5; }
+        
+        .contenedor { max-width: 1000px; margin: 0 auto; }
+        
+        .btn-regresar {
+            display: inline-flex;
+            align-items: center;
+            color: var(--acento);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: transform 0.2s;
+        }
+        .btn-regresar:hover { transform: translateX(-4px); }
+
+        header { margin-bottom: 40px; text-align: center; border-bottom: 2px solid var(--linea); padding-bottom: 30px; }
+        header h1 { font-size: 2.4rem; font-weight: 300; letter-spacing: 1px; text-transform: uppercase; }
+        header p { color: #71717a; font-style: italic; margin-top: 5px; }
+
+        .contenido-principal {
+            background: var(--tarjeta-bg);
+            padding: 35px;
+            border-radius: 12px;
+            border: 1px solid var(--linea);
+            margin-bottom: 30px;
+        }
+
+        h2 { font-size: 1.6rem; font-weight: 600; margin-bottom: 15px; color: #18181b; }
+        h3 { font-size: 1.2rem; font-weight: 600; margin-top: 25px; margin-bottom: 12px; }
+        p { color: #3f3f46; margin-bottom: 15px; font-size: 0.98rem; }
+
+        /* Tarjetas de Conceptos */
+        .grid-conceptos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin: 25px 0; }
+        .tarjeta-concepto { background: #fafafa; padding: 20px; border-top: 4px solid var(--acento); border-radius: 8px; border: 1px solid var(--linea); }
+        .tarjeta-concepto h4 { font-size: 0.95rem; color: #18181b; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; }
+        .tarjeta-concepto p { font-size: 0.88rem; color: #71717a; margin-bottom: 0; }
+
+        /* Contenedor de Diagrama Explicativo */
+        .contenedor-diagrama-grafico {
+            background: var(--diagrama-bg);
+            border: 1px dashed var(--acento);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .diagrama-titulo { font-size: 0.85rem; text-transform: uppercase; color: var(--acento); font-weight: 700; margin-bottom: 20px; letter-spacing: 1px; }
+        
+        .flex-diagrama { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .nodo-flow { background: white; border: 2px solid #27272a; padding: 10px 15px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; }
+        .nodo-decision { background: #fffbeb; border: 2px solid #d97706; padding: 20px 15px; width: 140px; text-align: center; font-size: 0.82rem; font-weight: 600; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+        .flecha-flow { font-size: 1.2rem; color: var(--acento); font-weight: bold; }
+
+        /* Código */
+        pre { background: var(--codigo-bg); color: #f4f4f5; padding: 20px; border-radius: 10px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; margin: 15px 0; border-left: 4px solid var(--acento); position: relative; }
+        .badge-sintaxis { color: #38bdf8; font-weight: bold; }
+        .tag-ejemplo { position: absolute; top: 10px; right: 15px; font-size: 0.75rem; color: #a1a1aa; text-transform: uppercase; }
+
+        /* Simulación de Ejecución e Interacción */
+        .contenedor-interactivo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px; border-top: 1px solid var(--linea); padding-top: 25px; }
+        .col-interaccion { background: #fafafa; border: 1px solid var(--linea); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 15px; }
+        .interaccion-control label { font-weight: 500; font-size: 0.88rem; display: block; margin-bottom: 6px; }
+        .interaccion-control select { padding: 10px; width: 100%; border: 1px solid var(--linea); border-radius: 6px; font-size: 0.9rem; background: white; outline: none; }
+        
+        .consola-resultado { background: #09090b; color: #10b981; border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; border: 1px solid #27272a; }
+        .log-pantalla { min-height: 120px; white-space: pre-line; margin-top: 8px; }
+
+        .btn-accion { background: var(--acento); color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; transition: background 0.2s; width: 100%; }
+        .btn-accion:hover { background: var(--acento-hover); }
+
+        /* SECCIÓN DEL JUEGO: MEMORAMA */
+        .zona-juego-memoria { background: #111113; border: 1px solid #27272a; border-radius: 14px; padding: 30px; color: white; text-align: center; margin-top: 40px; }
+        .zona-juego-memoria h3 { color: #f4f4f5; margin-top: 0; }
+        .tablero-memorama { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 600px; margin: 20px auto; }
+        
+        .carta {
+            height: 90px;
+            background: #27272a;
+            border: 2px solid #3f3f46;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px;
+            user-select: none;
+            transition: all 0.2s ease;
+            color: transparent; /* Oculto al inicio */
+        }
+        .carta.revelada { background: #3f3f46; color: #ffffff; border-color: var(--acento); }
+        .carta.resuelta { background: #14532d; color: #34d399; border-color: #22c55e; cursor: default; }
+
+        @media (max-width: 750px) {
+            .contenedor-interactivo { grid-template-columns: 1fr; }
+            .tablero-memorama { grid-template-columns: repeat(3, 1fr); }
+        }
+        footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--linea); font-size: 0.85rem; color: #71717a; }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <a href="Conocimientos.html#contenidos" class="btn-regresar">← Volver al Panel</a>
+    
+    <header>
+        <h1>Estructura de Selección Múltiple: Switch</h1>
+        <p>Evalúa una sola variable y bifurca el flujo de tu código de forma eficiente.</p>
+    </header>
+
+    <main class="contenido-principal">
+        <h2>¿Qué es la sentencia <code>switch</code>?</h2>
+        <p>Es una estructura de control condicional múltiple que se utiliza para agilizar la toma de decisiones cuando una sola variable puede tomar diferentes valores específicos (enteros o caracteres). Reemplaza de forma limpia a una cadena larga de <code>else if</code> complejos.</p>
+
+        <!-- Bloques de Glosario del Switch -->
+        <div class="grid-conceptos">
+            <div class="tarjeta-concepto">
+                <h4>case</h4>
+                <p>Define una de las opciones posibles que la variable podría tomar para ejecutar el código asociado.</p>
+            </div>
+            <div class="tarjeta-concepto">
+                <h4>break</h4>
+                <p>Instrucción que detiene la ejecución del bloque y obliga al programa a salir de la estructura <code>switch</code>.</p>
+            </div>
+            <div class="tarjeta-concepto">
+                <h4>default (Fall-back)</h4>
+                <p>Bloque de escape opcional. Se ejecuta automáticamente si ninguno de los casos anteriores coincidió.</p>
+            </div>
+        </div>
+
+        <h3>Sintaxis Oficial en C++</h3>
+        <pre><span class="badge-sintaxis">switch</span> (variable_evaluada) {
+    <span class="badge-sintaxis">case</span> valor1:
+        // Código si coincide con valor1
+        <span class="badge-sintaxis">break</span>;
+    <span class="badge-sintaxis">case</span> valor2:
+        // Código si coincide con valor2
+        <span class="badge-sintaxis">break</span>;
+    <span class="badge-sintaxis">default:</span>
+        // Código opcional si ninguno coincide
+        <span class="badge-sintaxis">break</span>;
+}</pre>
+
+        <!-- Imagen Explicativa del Diagrama de Flujo -->
+        <div class="contenedor-diagrama-grafico">
+            <div class="diagrama-titulo">Imagen Explicativa: Lógica del Diagrama Múltiple Switch</div>
+            <div class="flex-diagrama">
+                <div class="nodo-flow">[Variable]</div>
+                <div class="flecha-flow">➔</div>
+                <div class="nodo-decision">¿Cuál caso coincide?</div>
+                <div class="flecha-flow">➔</div>
+                <div class="nodo-flow">Case 1 ➔ Break</div>
+                <div class="nodo-flow">Case 2 ➔ Break</div>
+                <div class="nodo-flow">Default</div>
+            </div>
+        </div>
+
+        <h3>Código de Ejemplo Completo</h3>
+        <p>A continuación se muestra un programa clásico para la selección de herramientas de un menú de desarrollo:</p>
+        <pre><span class="tag-ejemplo">Ejemplo: Menú de Opciones en Consola</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int opcion;
+    cout &lt;&lt; "--- MENU DE HERRAMIENTAS ---\n";
+    cout &lt;&lt; "1. Ver Estado del Servidor\n2. Limpiar Cache\n3. Salir\n";
+    cout &lt;&lt; "Selecciona un numero: ";
+    cin &gt;&gt; opcion;
+
+    <span class="badge-sintaxis">switch</span>(opcion) {
+        <span class="badge-sintaxis">case</span> 1:
+            cout &lt;&lt; "Iniciando escaneo... Sistema en linea." &lt;&lt; endl;
+            <span class="badge-sintaxis">break</span>;
+        <span class="badge-sintaxis">case</span> 2:
+            cout &lt;&lt; "Archivos temporales eliminados con exito." &lt;&lt; endl;
+            <span class="badge-sintaxis">break</span>;
+        <span class="badge-sintaxis">case</span> 3:
+            cout &lt;&lt; "Cerrando consola." &lt;&lt; endl;
+            <span class="badge-sintaxis">break</span>;
+        <span class="badge-sintaxis">default:</span>
+            cout &lt;&lt; "ERROR: Opcion invalida del menu." &lt;&lt; endl;
+            <span class="badge-sintaxis">break</span>;
+    }
+    return 0;
+}</pre>
+
+        <!-- Simulador de Consola Interactivo -->
+        <div class="contenedor-interactivo">
+            <div class="col-interaccion">
+                <div class="interaccion-control">
+                    <label>Simular la entrada de la variable (opción):</label>
+                    <select id="val-switch" onchange="ejecutarSimuladorSwitch()">
+                        <option value="1">Opción 1 - Servidor</option>
+                        <option value="2">Opción 2 - Limpiar Caché</option>
+                        <option value="3">Opción 3 - Salir</option>
+                        <option value="99">Opción Inexistente (Default)</option>
+                    </select>
+                </div>
+                <p style="font-size: 0.82rem; color: #71717a;">Modifica la opción superior para ver cómo reacciona el flujo lógico del compilador instantáneamente.</p>
+            </div>
+            <div class="consola-resultado">
+                <strong>Salida de Ejecución C++:</strong>
+                <div class="log-pantalla" id="log-switch">Esperando interacción...</div>
+            </div>
+        </div>
+
+        <!-- JUEGO INTERACTIVO DIFERENTE: MEMORAMA LÓGICO -->
+        <div class="zona-juego-memoria">
+            <h3>🧠 Memorama de Arquitectura Lógica</h3>
+            <p style="color: #a1a1aa; font-size: 0.88rem; margin-bottom: 20px;">
+                ¡Pon a prueba tu memoria! Haz clic en las tarjetas para emparejar cada palabra clave del <code>switch</code> con su definición conceptual correcta.
+            </p>
+            <div class="tablero-memorama" id="tablero-juego"></div>
+            <div id="msg-juego" style="font-weight: 600; color: #34d399; min-height: 24px; margin-top: 15px;"></div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>Entorno de Prácticas de Programación Estructurada.</p>
+    </footer>
+</div>
+
+<script>
+    // CONTROL DEL SIMULADOR DE CONSOLA DEL SWITCH
+    function ejecutarSimuladorSwitch() {
+        const seleccion = document.getElementById('val-switch').value;
+        const log = document.getElementById('log-switch');
+        const footerConsola = "\n\n--------------------------------\nProcess exited with return value 0\nPress any key to continue . . .";
+        
+        let headerSim = "C:\\Dev-Cpp\\menu_switch.exe\n--- MENU DE HERRAMIENTAS ---\n1. Ver Estado del Servidor\n2. Limpiar Cache\n3. Salir\nSelecciona un numero: " + (seleccion == "99" ? "99" : seleccion) + "\n\n>> Output: ";
+        let respuesta = "";
+
+        switch(parseInt(seleccion)) {
+            case 1:
+                respuesta = "Iniciando escaneo... Sistema en linea.";
+                break;
+            case 2:
+                respuesta = "Archivos temporales eliminados con exito.";
+                break;
+            case 3:
+                respuesta = "Cerrando consola.";
+                break;
+            default:
+                respuesta = "ERROR: Opcion invalida del menu.";
+                break;
+        }
+
+        log.innerText = headerSim + respuesta + footerConsola;
+    }
+
+    // LÓGICA DEL MEMORAMA INTERACTIVO
+    const datosMemorama = [
+        { id: 1, texto: "switch" }, { id: 1, texto: "Evalúa la variable primaria" },
+        { id: 2, texto: "case" },   { id: 2, texto: "Compara un valor específico" },
+        { id: 3, texto: "break" },  { id: 3, texto: "Detiene y sale de la estructura" },
+        { id: 4, texto: "default" }, { id: 4, texto: "Ruta de escape si nadie coincide" }
+    ];
+
+    let cartasSeleccionadas = [];
+    let bloqueado = false;
+    let parejasEncontradas = 0;
+
+    function iniciarMemorama() {
+        // Desordenar arreglo aleatoriamente
+        const barajado = datosMemorama.sort(() => Math.random() - 0.5);
+        const tablero = document.getElementById('tablero-juego');
+        tablero.innerHTML = "";
+        document.getElementById('msg-juego').innerText = "";
+        parejasEncontradas = 0;
+
+        barajado.forEach((item, index) => {
+            const divCarta = document.createElement('div');
+            divCarta.className = "carta";
+            divCarta.dataset.id = item.id;
+            divCarta.dataset.index = index;
+            divCarta.innerText = item.texto;
+            divCarta.onclick = revelarCarta;
+            tablero.appendChild(divCarta);
+        });
+    }
+
+    function revelarCarta() {
+        if (bloqueado) return;
+        if (this.classList.contains('revelada') || this.classList.contains('resuelta')) return;
+
+        this.classList.add('revelada');
+        cartasSeleccionadas.push(this);
+
+        if (cartasSeleccionadas.length === 2) {
+            bloqueado = true;
+            verificarPareja();
+        }
+    }
+
+    function verificarPareja() {
+        const c1 = cartasSeleccionadas[0];
+        const c2 = cartasSeleccionadas[1];
+
+        if (c1.dataset.id === c2.dataset.id && c1.dataset.index !== c2.dataset.index) {
+            // ¡Es una pareja correcta!
+            c1.classList.add('resuelta');
+            c2.classList.add('resuelta');
+            parejasEncontradas++;
+            cartasSeleccionadas = [];
+            bloqueado = false;
+
+            if (parejasEncontradas === 4) {
+                document.getElementById('msg-juego').innerText = "🎉 ¡Excelente memoria! Has emparejado los componentes del Switch correctamente.";
+            }
+        } else {
+            // No coinciden, se ocultan de nuevo en un segundo
+            setTimeout(() => {
+                c1.classList.remove('revelada');
+                c2.classList.remove('revelada');
+                cartasSeleccionadas = [];
+                bloqueado = false;
+            }, 1000);
+        }
+    }
+
+    // Inicializar funciones al cargar la página
+    window.onload = function() {
+        ejecutarSimuladorSwitch();
+        iniciarMemorama();
+    };
+</script>
+
+</body>
+</html>

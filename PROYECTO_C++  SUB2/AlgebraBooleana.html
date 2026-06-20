@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra Booleana y Lógica de Programación</title>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* NAVEGACIÓN SUPERIOR */
+        .volver {
+            border-bottom: 1px solid #e0ddd8;
+            padding: 20px 30px;
+            background: #faf9f6;
+        }
+
+        .volver a {
+            text-decoration: none;
+            color: #232323;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: .3s;
+        }
+
+        .volver a:hover {
+            color: #a19f9d;
+            padding-left: 5px;
+        }
+
+        /* DISEÑO DE BASE DE LA PÁGINA */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f3ef;
+            color: #232323;
+        }
+
+        header {
+            background: #232323;
+            color: white;
+            padding: 60px 20px;
+            border-bottom: 4px solid #eadecc;
+        }
+
+        .header-contenido {
+            max-width: 800px;
+            margin: auto;
+            text-align: left;
+        }
+
+        header h1 {
+            margin: 0;
+            text-transform: uppercase;
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+        }
+
+        header p {
+            color: #a19f9d;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin: 10px 0 0 0;
+        }
+
+        .contenido {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        /* NUEVO ESTILO DE TARJETAS LIGERAS Y MODERNAS */
+        .seccion-card-moderna {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            margin-bottom: 35px;
+            border-left: 5px solid #232323;
+            border-top: 1px solid #ebe7e1;
+            border-right: 1px solid #ebe7e1;
+            border-bottom: 1px solid #ebe7e1;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #232323;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        p {
+            line-height: 1.8;
+            text-align: justify;
+            color: #444;
+            font-size: 1rem;
+        }
+
+        .imagen-real {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #eadecc;
+        }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 1: SIMULADOR DE SEÑAL LÓGICA (AND, OR, NOT)
+        ----------------------------------------------------------- */
+        .contenedor-simulador-logico {
+            background: #232323;
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-top: 25px;
+        }
+
+        .selector-operador-sim {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .btn-op-sim {
+            flex: 1;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            color: #a19f9d;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-op-sim.activo, .btn-op-sim:hover {
+            background: #faf9f6;
+            color: #232323;
+            border-color: #faf9f6;
+        }
+
+        .interfaz-compuerta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+
+        .col-entradas {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-entrada-bool {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100px;
+            transition: 0.2s;
+        }
+
+        .btn-entrada-bool.true {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .btn-entrada-bool.false {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .simbolo-operador {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #eadecc;
+            padding: 10px 20px;
+            border: 2px dashed #444;
+            border-radius: 8px;
+            background: #222;
+        }
+
+        .visor-resultado-bool {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 25px;
+            border-radius: 8px;
+            min-width: 100px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(255,255,255,0.05);
+        }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 2: PESTAÑAS PARA TABLAS DE VERDAD
+        ----------------------------------------------------------- */
+        .tabs-tablas {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0 15px 0;
+        }
+
+        .tab-boton-tabla {
+            flex: 1;
+            padding: 14px;
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .tab-boton-tabla.activo, .tab-boton-tabla:hover {
+            background: #232323;
+            color: white;
+            border-color: #232323;
+        }
+
+        .tabla-verdad-panel {
+            display: none;
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .tabla-verdad-panel.activo {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #232323;
+            color: white;
+            padding: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .destaque-true { color: #28a745; font-weight: 600; }
+        .destaque-false { color: #dc3545; font-weight: 600; }
+
+        /* -----------------------------------------------------------
+           INTERACTIVIDAD 3: FILTRO DE APLICACIÓN EN ESTRUCTURAS C++
+        ----------------------------------------------------------- */
+        .contenedor-estructuras-programacion {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .lista-botones-estructuras {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-estructura {
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .btn-estructura:hover, .btn-estructura.activo {
+            background: #232323;
+            color: white;
+            border-color: #232323;
+        }
+
+        .visor-codigo-c {
+            background: #1a1a1a;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 14px;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .comentario-c { color: #75715e; }
+        .keyword-c { color: #f92672; font-weight: bold; }
+        .texto-c { color: #e6db74; }
+        .numero-c { color: #ae81ff; }
+
+        /* BOTONES DE NAVEGACIÓN BASE */
+        .btn-contenedor {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            background: #232323;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            background: #444;
+        }
+
+        @media (max-width: 768px) {
+            .interfaz-compuerta, .contenedor-estructuras-programacion, .tabs-tablas {
+                flex-direction: column;
+                grid-template-columns: 1fr;
+            }
+            .btn-entrada-bool { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="volver">
+        <a href="Conocimientos.html#contenidos">← Volver</a>
+    </div>
+
+    <header>
+        <div class="header-contenido">
+            <h1>ÁLGEBRA BOOLEANA</h1>
+            <p>Estructuras Lógicas y Toma de Decisiones en C++</p>
+        </div>
+    </header>
+
+    <div class="contenido">
+
+        <!-- SECCIÓN 1: CONCEPTOS Y VALORES -->
+        <div class="seccion-card-moderna">
+            <h2><span>🧠</span> 1. ¿Qué es el Álgebra Booleana?</h2>
+            <p>El <strong>Álgebra Booleana</strong> es un sistema matemático y lógico estructurado que se utiliza para simplificar y analizar circuitos digitales y condicionales de software. A diferencia del álgebra tradicional (que trabaja con infinitos números reales), este modelo opera exclusivamente con <strong>dos valores fundamentales</strong>:</p>
+            
+            <div style="display: flex; gap: 20px; margin: 25px 0;">
+                <div style="flex: 1; background: #e8f5e9; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #c8e6c9;">
+                    <strong style="color: #2e7d32; font-size: 1.2rem;">VERDADERO (True)</strong>
+                    <p style="margin: 5px 0 0 0; text-align: center; color: #444; font-size: 0.9rem;">Representa el estado activo, un interruptor cerrado o el número lógico 1.</p>
+                </div>
+                <div style="flex: 1; background: #ffebee; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #ffcdd2;">
+                    <strong style="color: #c62828; font-size: 1.2rem;">FALSO (False)</strong>
+                    <p style="margin: 5px 0 0 0; text-align: center; color: #444; font-size: 0.9rem;">Representa el estado inactivo, un interruptor abierto o el número lógico 0.</p>
+                </div>
+            </div>
+
+            <p>Estos valores representan la zapata fundamental de la informática, ya que los microprocesadores basan todas sus decisiones en la evaluación de condiciones lógicas absolutas.</p>
+            <img class="imagen-real" src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=950&q=80" alt="Abstracción de redes lógicas y matemáticas digitales">
+        </div>
+
+        <!-- SECCIÓN 2: SIMULADOR DE OPERADORES LÓGICOS EN VIVO -->
+        <div class="seccion-card-moderna">
+            <h2><span>🎛️</span> 2. Operadores Lógicos e Interactividad</h2>
+            <p>Los operadores cambian los estados lógicos de las entradas. Usa nuestro **Simulador Eléctrico Pro** para ver cómo fluyen los datos. Haz clic en los botones de entrada para cambiar su estado y selecciona el operador que deseas probar:</p>
+
+            <div class="contenedor-simulador-logico">
+                <!-- Selector de Operación -->
+                <div class="selector-operador-sim">
+                    <button class="btn-op-sim activo" onclick="seleccionarOperadorSim('AND', this)">AND (&&)</button>
+                    <button class="btn-op-sim" onclick="seleccionarOperadorSim('OR', this)">OR (||)</button>
+                    <button class="btn-op-sim" onclick="seleccionarOperadorSim('NOT', this)">NOT (!)</button>
+                </div>
+
+                <!-- Interfaz del Simulador Mecánico -->
+                <div class="interfaz-compuerta">
+                    <div class="col-entradas">
+                        <button id="btnEntradaA" class="btn-entrada-bool true" onclick="alternarEntrada('A')">A: TRUE</button>
+                        <button id="btnEntradaB" class="btn-entrada-bool false" onclick="alternarEntrada('B')">B: FALSE</button>
+                    </div>
+
+                    <div class="simbolo-operador" id="visorSimboloOp">&&</div>
+
+                    <div>➔</div>
+
+                    <div class="visor-resultado-bool" id="visorResultadoBool" style="background: #f8d7da; color: #721c24;">
+                        OUTPUT: FALSE
+                    </div>
+                </div>
+                <p style="color: #a19f9d; font-size: 0.85rem; margin-top: 15px; margin-bottom: 0; text-align: center;">
+                    💡 *Tip: El operador NOT solo evalúa la primera entrada (A).*
+                </p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: TABLAS DE VERDAD INTERACTIVAS -->
+        <div class="seccion-card-moderna">
+            <h2><span>📊</span> 3. Tablas de Verdad</h2>
+            <p>Una tabla de verdad es una representación gráfica que muestra matemáticamente todos los resultados posibles que arrojará un circuito condicional según las combinaciones de sus variables de entrada:</p>
+
+            <div class="tabs-tablas">
+                <div class="tab-boton-tabla activo" onclick="cambiarTablaVisual(0)">Tabla AND (&&)</div>
+                <div class="tab-boton-tabla" onclick="cambiarTablaVisual(1)">Tabla OR (||)</div>
+                <div class="tab-boton-tabla" onclick="cambiarTablaVisual(2)">Tabla NOT (!)</div>
+            </div>
+
+            <!-- TABLA AND -->
+            <div id="panel-tabla-and" class="tabla-verdad-panel activo">
+                <p><strong>Operador AND (Conjunción):</strong> Devuelve verdadero <span class="destaque-true">TRUE</span> únicamente cuando <strong>ambas</strong> condiciones son simultáneamente verdaderas.</p>
+                <table>
+                    <thead>
+                        <tr><th>Entrada A</th><th>Entrada B</th><th>Resultado (A && B)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>FALSE</td><td>FALSE</td><td class="destaque-false">FALSE</td></tr>
+                        <tr><td>FALSE</td><td>TRUE</td><td class="destaque-false">FALSE</td></tr>
+                        <tr><td>TRUE</td><td>FALSE</td><td class="destaque-false">FALSE</td></tr>
+                        <tr><td style="background: #f1f9f1;">TRUE</td><td style="background: #f1f9f1;">TRUE</td><td style="background: #e2f0d9;" class="destaque-true">TRUE</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TABLA OR -->
+            <div id="panel-tabla-or" class="tabla-verdad-panel">
+                <p><strong>Operador OR (Disyunción):</strong> Devuelve verdadero <span class="destaque-true">TRUE</span> cuando <strong>al menos una</strong> de las condiciones de entrada se cumple.</p>
+                <table>
+                    <thead>
+                        <tr><th>Entrada A</th><th>Entrada B</th><th>Resultado (A || B)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>FALSE</td><td>FALSE</td><td class="destaque-false">FALSE</td></tr>
+                        <tr><td>FALSE</td><td>TRUE</td><td class="destaque-true">TRUE</td></tr>
+                        <tr><td>TRUE</td><td>FALSE</td><td class="destaque-true">TRUE</td></tr>
+                        <tr><td>TRUE</td><td>TRUE</td><td class="destaque-true">TRUE</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TABLA NOT -->
+            <div id="panel-tabla-not" class="tabla-verdad-panel">
+                <p><strong>Operador NOT (Negación):</strong> Es un operador unario. Su única función es **invertir** por completo el valor lógico de la condición dada.</p>
+                <table>
+                    <thead>
+                        <tr><th>Entrada A</th><th>Resultado (!A)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>FALSE</td><td class="destaque-true">TRUE</td></tr>
+                        <tr><td>TRUE</td><td class="destaque-false">FALSE</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: APLICACIÓN EN PROGRAMACIÓN Y C++ INTERACTIVO -->
+        <div class="seccion-card-moderna">
+            <h2><span>💻</span> 4. Aplicación Práctica en C++</h2>
+            <p>En programación, el álgebra booleana es el motor que rige las estructuras condicionales y los bucles cíclicos. Selecciona una palabra clave del lenguaje para desplegar su lógica y ver un ejemplo funcional de código:</p>
+
+            <div class="contenedor-estructuras-programacion">
+                <!-- Botonera Lateral -->
+                <div class="lista-botones-estructuras">
+                    <button class="btn-estructura activo" onclick="cargarCodigoEstructura('if', this)">🔑 Estructura if</button>
+                    <button class="btn-estructura" onclick="cargarCodigoEstructura('ifelse', this)">🔑 Estructura if-else</button>
+                    <button class="btn-estructura" onclick="cargarCodigoEstructura('while', this)">🔑 Bucle while</button>
+                    <button class="btn-estructura" onclick="cargarCodigoEstructura('for', this)">🔑 Bucle for</button>
+                </div>
+
+                <!-- Visor de Código Sintáctico -->
+                <div class="visor-codigo-c">
+                    <div id="textoExplicativoEstructura" style="color: #a19f9d; font-size: 0.9rem; margin-bottom: 15px; font-family: sans-serif; line-height: 1.5;">
+                        // El bloque 'if' ejecuta las líneas internas de código ÚNICAMENTE si la condición booleana se evalúa como verdadera (True).
+                    </div>
+                    <div id="bloqueCodigoC">
+<span class="keyword-c">if</span> (calificacion >= <span class="numero-c">70</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;std::cout << <span class="texto-c">"Materia aprobada."</span>;<br>
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTÓN DE RETORNO PRINCIPAL -->
+        <div class="btn-contenedor">
+            <a class="btn" href="Conocimientos.html#contenidos">Regresar a la página principal</a>
+        </div>
+
+    </div>
+
+    <!-- LÓGICA DE PROGRAMACIÓN INTERACTIVA -->
+    <script>
+        // 1. CONTROL DEL SIMULADOR LÓGICO
+        let entradaA = true;
+        let entradaB = false;
+        let operadorActual = 'AND';
+
+        function alternarEntrada(variable) {
+            if(variable === 'A') {
+                entradaA = !entradaA;
+                const btn = document.getElementById('btnEntradaA');
+                btn.className = `btn-entrada-bool ${entradaA}`;
+                btn.innerText = `A: ${entradaA ? 'TRUE' : 'FALSE'}`;
+            } else {
+                entradaB = !entradaB;
+                const btn = document.getElementById('btnEntradaB');
+                btn.className = `btn-entrada-bool ${entradaB}`;
+                btn.innerText = `B: ${entradaB ? 'TRUE' : 'FALSE'}`;
+            }
+            calcularResultadoSimulador();
+        }
+
+        function seleccionarOperadorSim(op, boton) {
+            const botones = document.querySelectorAll('.btn-op-sim');
+            botones.forEach(b => b.classList.remove('activo'));
+            boton.classList.add('activo');
+
+            operadorActual = op;
+            
+            const visorSimbolo = document.getElementById('visorSimboloOp');
+            const btnB = document.getElementById('btnEntradaB');
+
+            if(op === 'AND') {
+                visorSimbolo.innerText = '&&';
+                btnB.style.opacity = '1';
+                btnB.disabled = false;
+            } else if(op === 'OR') {
+                visorSimbolo.innerText = '||';
+                btnB.style.opacity = '1';
+                btnB.disabled = false;
+            } else if(op === 'NOT') {
+                visorSimbolo.innerText = '!';
+                btnB.style.opacity = '0.3'; 
+                btnB.disabled = true;
+            }
+            calcularResultadoSimulador();
+        }
+
+        function calcularResultadoSimulador() {
+            let resultado = false;
+            if(operadorActual === 'AND') {
+                resultado = (entradaA && entradaB);
+            } else if(operadorActual === 'OR') {
+                resultado = (entradaA || entradaB);
+            } else if(operadorActual === 'NOT') {
+                resultado = (!entradaA);
+            }
+
+            const visor = document.getElementById('visorResultadoBool');
+            if(resultado) {
+                visor.innerText = "OUTPUT: TRUE";
+                visor.style.background = "#d4edda";
+                visor.style.color = "#155724";
+            } else {
+                visor.innerText = "OUTPUT: FALSE";
+                visor.style.background = "#f8d7da";
+                visor.style.color = "#721c24";
+            }
+        }
+
+        // 2. CONTROL DE PESTAÑAS DE TABLAS DE VERDAD
+        function cambiarTablaVisual(indice) {
+            const botones = document.querySelectorAll('.tab-boton-tabla');
+            const paneles = document.querySelectorAll('.tabla-verdad-panel');
+
+            botones.forEach(b => b.classList.remove('activo'));
+            paneles.forEach(p => p.classList.remove('activo'));
+
+            botones[indice].classList.add('activo');
+            paneles[indice].classList.add('activo');
+        }
+
+        // 3. INSPECCIONADOR DE CÓDIGO C++ (CORREGIDO)
+        const codigosEstructuras = {
+            'if': {
+                expl: "// El bloque 'if' ejecuta las líneas internas de código ÚNICAMENTE si la condición booleana se evalúa como verdadera (True).",
+                code: `<span class="keyword-c">if</span> (calificacion >= <span class="numero-c">70</span>) {<br>&nbsp;&nbsp;&nbsp;&nbsp;std::cout << <span class="texto-c">"Materia aprobada."</span>;<br>}`
+            },
+            'ifelse': {
+                expl: "// Estructura 'if-else': Si la expresión lógica es verdadera ejecuta el primer bloque; si es falsa, se salta de inmediato al bloque alternativo 'else'.",
+                code: `<span class="keyword-c">if</span> (temperatura > <span class="numero-c">30</span> || esVerano == <span class="keyword-c">true</span>) {<br>&nbsp;&nbsp;&nbsp;&nbsp;std::cout << <span class="texto-c">"Encender aire acondicionado."</span>;<br>} <span class="keyword-c">else</span> {<br>&nbsp;&nbsp;&nbsp;&nbsp;std::cout << <span class="texto-c">"Mantener sistema apagado."</span>;<br>}`
+            },
+            'while': {
+                expl: "// El bucle cíclico 'while' repite continuamente el fragmento de código interior MIENTRAS la condición booleana asignada se mantenga verdadera.",
+                code: `<span class="keyword-c">while</span> (intentoFallido == <span class="keyword-c">true</span> && contador < <span class="numero-c">3</span>) {<br>&nbsp;&nbsp;&nbsp;&nbsp;solicitarContrasena();<br>&nbsp;&nbsp;&nbsp;&nbsp;contador++;<br>}`
+            },
+            'for': {
+                expl: "// El bucle 'for' integra una condición de paro booleana. El bucle se romperá de forma automática en cuanto la condición condicional del centro devuelva falso.",
+                code: `<span class="keyword-c">for</span> (<span class="keyword-c">int</span> i = <span class="numero-c">0</span>; i < <span class="numero-c">10</span> && continuarCiclo; i++) {<br>&nbsp;&nbsp;&nbsp;&nbsp;std::cout << <span class="texto-c">"Iteración número: "</span> << i;<br>}`
+            }
+        };
+
+        function cargarCodigoEstructura(clave, boton) {
+            const botones = document.querySelectorAll('.btn-estructura');
+            botones.forEach(b => b.classList.remove('activo'));
+            boton.classList.add('activo');
+
+            // Corregido el nombre del objeto a codigosEstructuras
+            document.getElementById('textoExplicativoEstructura').innerText = codigosEstructuras[clave].expl;
+            document.getElementById('bloqueCodigoC').innerHTML = codigosEstructuras[clave].code;
+        }
+
+        // Inicializar simulador al cargar
+        calcularResultadoSimulador();
+    </script>
+</body>
+
+</html>

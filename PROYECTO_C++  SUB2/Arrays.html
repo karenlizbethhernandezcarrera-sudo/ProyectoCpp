@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterclass: Arreglos y Vectores en C++</title>
+    <!-- Tipografías Elegantes y Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-editorial: #fbf9f6; /* Fondo crema cálido de revista */
+            --texto-principal: #1e2229; /* Gris oscuro elegante */
+            --texto-mutado: #626875;
+            --blanco-puro: #ffffff;
+            --acento-array: #8e6f54; /* Tono bronce/tierra sutil */
+            --acento-vector: #34677c; /* Azul océano profundo */
+            --borde-fino: #e3dec3;
+            --codigo-bg: #1a1d24;
+            --consola-bg: #11141a;
+            --verde-exito: #2d6a4f;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background-color: var(--bg-editorial); 
+            color: var(--texto-principal); 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.7; 
+            padding: 60px 20px;
+        }
+
+        .contenedor-editorial { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+        }
+
+        /* Botón superior minimalista */
+        .regresar-link {
+            display: inline-block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--texto-mutado);
+            text-decoration: none;
+            margin-bottom: 40px;
+            transition: color 0.3s;
+        }
+        .regresar-link:hover { color: var(--acento-array); }
+
+        /* Cabecera Tipo Revista de Lujo */
+        header { 
+            text-align: center; 
+            margin-bottom: 80px; 
+            border-bottom: 1px solid var(--borde-fino);
+            padding-bottom: 50px;
+        }
+        header .categoria {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--acento-array);
+            margin-bottom: 15px;
+            display: block;
+        }
+        header h1 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 3.2rem; 
+            font-weight: 400; 
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+        header p { 
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            color: var(--texto-mutado);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Estructura de Secciones */
+        .seccion-editorial {
+            background: var(--blanco-puro);
+            border: 1px solid var(--borde-fino);
+            padding: 50px;
+            margin-bottom: 60px;
+            border-radius: 4px;
+        }
+
+        .identificador-seccion {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--texto-mutado);
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 400;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #f0ede0;
+            padding-bottom: 15px;
+        }
+
+        h2.array-title { color: var(--acento-array); }
+        h2.vector-title { color: var(--acento-vector); }
+
+        h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        p { margin-bottom: 20px; font-size: 1rem; color: #3a3f47; }
+        strong { color: var(--texto-principal); font-weight: 600; }
+
+        /* Listas Estilizadas */
+        ul { margin-left: 25px; margin-bottom: 25px; }
+        li { margin-bottom: 10px; color: #3a3f47; }
+
+        /* Bloques de Ilustraciones Visuales Reales (CSS Graphics) */
+        .contenedor-imagen-real {
+            background: #fdfdfc;
+            border: 1px dashed var(--acento-array);
+            padding: 30px;
+            border-radius: 6px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .contenedor-imagen-real.vector-style { border-color: var(--acento-vector); }
+        
+        .imagen-titulo {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--texto-mutado);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* Tren de memoria / Casilleros Postales */
+        .grafico-ram { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+        .casillero-ram {
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            width: 80px;
+            padding: 10px 0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .casillero-ram .idx { font-size: 0.75rem; color: var(--texto-mutated); border-bottom: 1px solid #e2e8f0; display: block; padding-bottom: 4px; }
+        .casillero-ram .val { font-size: 1.2rem; font-weight: 600; padding-top: 4px; display: block; color: var(--acento-array); }
+        
+        /* Simulación de Vector Elástico */
+        .grafico-vector-elastico {
+            display: inline-flex;
+            border: 2px dashed var(--acento-vector);
+            padding: 10px;
+            border-radius: 8px;
+            background: #f0f7fa;
+            gap: 5px;
+        }
+        .celda-dinamica {
+            background: white;
+            border: 1px solid var(--acento-vector);
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--acento-vector);
+        }
+        .celda-expansion {
+            border: 1px dashed #94a3b8;
+            background: #f8fafc;
+            color: #94a3b8;
+        }
+
+        .descripcion-imagen {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--texto-mutado);
+            max-width: 600px;
+            margin: 10px auto 0 auto;
+        }
+
+        /* Tabla de Comparación Editorial */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            font-size: 0.95rem;
+        }
+        th {
+            background: #f4f1ea;
+            color: var(--texto-principal);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            padding: 15px;
+            border-bottom: 2px solid var(--borde-fino);
+            text-align: left;
+        }
+        td { padding: 15px; border-bottom: 1px solid #eaddca; color: #3a3f47; }
+        tr:hover td { background-color: #fdfcf9; }
+
+        /* Bloques de Código de Programas Completos */
+        .bloque-codigo-master {
+            margin: 35px 0;
+            background: var(--codigo-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .codigo-header {
+            background: #232731;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2e3440;
+        }
+        .codigo-titulo {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            color: #e5e7eb;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        
+        /* Resaltados Sintaxis C++ sutiles */
+        .kwd { color: #f472b6; font-weight: 500; } /* Palabras reservadas */
+        .typ { color: #38bdf8; } /* Tipos de datos */
+        .str { color: #34d399; } /* Cadenas */
+        .com { color: #6b7280; font-style: italic; } /* Comentarios */
+
+        /* Consola de Ejecución */
+        .consola-compilador {
+            background: var(--consola-bg);
+            border-top: 2px solid #2e3440;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #10b981;
+        }
+        .consola-meta { color: #6b7280; margin-bottom: 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* SECCIÓN DE JUEGOS INTERACTIVOS (NUEVOS) */
+        .contenedor-juego {
+            background: #f5f2eb;
+            border: 1px solid var(--borde-fino);
+            border-radius: 6px;
+            padding: 35px;
+            margin-top: 40px;
+        }
+        .juego-header { margin-bottom: 25px; }
+        .juego-badge {
+            background: var(--acento-array);
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .juego-badge.vector-color { background: var(--acento-vector); }
+        
+        /* Juego 1: Completar Bloques */
+        .bloque-sintaxis-juego {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid var(--borde-fino);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 2;
+            margin-bottom: 25px;
+        }
+        .select-juego {
+            background: #f3f4f6;
+            border: 1px solid #cbd5e1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--texto-principal);
+            outline: none;
+            cursor: pointer;
+        }
+        .select-juego.correcto { background: #d1fae5; border-color: #34d399; color: #065f46; }
+
+        /* Juego 2: Emparejar Términos */
+        .grid-descifrador {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        @media (max-width: 768px) { .grid-descifrador { grid-template-columns: 1fr; } }
+        
+        .columna-botones-juego { display: flex; flex-direction: column; gap: 10px; }
+        .btn-concepto {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .btn-concepto:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-concepto.seleccionado { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+        .btn-concepto.emparejado { background: #d1fae5; border-color: #10b981; color: #065f46; cursor: default; }
+
+        .btn-verificar {
+            background: var(--texto-principal);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-verificar:hover { background: #333b47; }
+        
+        .feedback-juego {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-height: 25px;
+        }
+
+        footer { text-align: center; margin-top: 80px; color: var(--texto-mutado); font-size: 0.85rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="contenedor-editorial">
+    <a href="Conocimientos.html#contenidos" class="regresar-link">← Volver al índice editorial</a>
+
+    <header>
+        <span class="categoria">Volumen de Estructuras Homogéneas</span>
+        <h1>Anatomía de Arreglos y Vectores en C++</h1>
+        <p>Una exploración profunda sobre la administración secuencial de memoria, rendimiento estático y mutabilidad de datos dinámicos.</p>
+    </header>
+
+    <!-- SECCIÓN 1: ARREGLOS ESTÁTICOS -->
+    <section class="seccion-editorial">
+        <span class="identificador-seccion">Sección 01 // Estructura Estática</span>
+        <h2 class="array-title">El Arreglo (Array) Nativo</h2>
+        
+        <h3>¿Qué es un Arreglo?</h3>
+        <p>Un <strong>arreglo</strong> (también conocido como <em>array</em> o matriz unidimensional) es una estructura de datos homogénea que almacena una colección secuencial de elementos del mismo tipo bajo un único nombre de variable. Físicamente, representa un bloque contiguo e inmutable de memoria RAM de tamaño fijo.</p>
+
+        <h3>Declaración e Inicialización</h3>
+        <p>Para crear un arreglo en C++, es imperativo indicarle al compilador el tipo de datos y la cantidad exacta de casillas que requerirá. Esto se debe a que la memoria se aparta durante la etapa de compilación.</p>
+        
+        <div class="contenedor-imagen-real">
+            <span class="imagen-titulo">Ilustración Real: Distribución de un Arreglo de 4 enteros en la RAM</span>
+            <div class="grafico-ram">
+                <div class="casillero-ram"><span class="idx">arr[0]</span><span class="val">10</span></div>
+                <div class="casillero-ram"><span class="idx">arr[1]</span><span class="val">25</span></div>
+                <div class="casillero-ram"><span class="idx">arr[2]</span><span class="val">85</span></div>
+                <div class="casillero-ram"><span class="idx">arr[3]</span><span class="val">42</span></div>
+            </div>
+            <p class="descripcion-imagen">Descripción: Cada celda está inmediatamente unida a la anterior. Al conocer la dirección de la celda [0], el procesador puede brincar matemáticamente a cualquier otra posición de forma instantánea.</p>
+        </div>
+
+        <p>Podemos declarar e inicializar arreglos usando diversas metodologías:</p>
+        <ul>
+            <li><strong>Declaración simple (sin valores iniciales):</strong> <code><span class="typ">int</span> edades[5];</code> (Contiene basura de memoria hasta que se asignen valores).</li>
+            <li><strong>Inicialización explícita completa:</strong> <code><span class="typ">int</span> valores[3] = {10, 20, 30};</code></li>
+            <li><strong>Inicialización implícita por tamaño:</strong> <code><span class="typ">int</span> numeros[] = {1, 2, 3, 4};</code> (El compilador deduce que el tamaño es 4).</li>
+            <li><strong>Inicialización parcial con ceros:</strong> <code><span class="typ">int</span> total[5] = {0};</code> (Limpia y resetea todas las celdas a cero).</li>
+        </ul>
+
+        <h3>Acceso a Elementos y Recorrido</h3>
+        <p>El acceso a cualquier casilla se realiza mediante el uso de corchetes e índices basados en cero <code>[0, Tamaño - 1]</code>. Para examinar o alterar todos los elementos, empleamos bucles estructurados como el ciclo <code>for</code> tradicional o el ciclo <code>for-range</code> moderno.</p>
+
+        <!-- PROGRAMAS COMPLETOS DE ARREGLOS -->
+        <h3>Ejemplos de Programas Completos (Arreglos Estáticos)</h3>
+        <p>A continuación se exponen tres arquitecturas de código completas para analizar el comportamiento práctico del sistema:</p>
+
+        <!-- PROGRAMA 1 ARREGLOS -->
+        <div class="bloque-codigo-master">
+            <div class="codigo-header"><span class="codigo-titulo">Programa 1: Procesamiento de Notas Académicas</span></div>
+            <pre><span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kwd">using namespace</span> std;
+
+<span class="typ">int</span> main() {
+    <span class="com">// Inicialización e ingreso de datos</span>
+    <span class="typ">double</span> calificaciones[5] = {92.5, 88.0, 76.5, 95.0, 100.0};
+    <span class="typ">double</span> suma = 0.0;
+
+    <span class="com">// Recorrido del arreglo para acumular valores</span>
+    <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i &lt; 5; i++) {
+        suma += calificaciones[i];
+    }
+
+    <span class="typ">double</span> promedio = suma / 5;
+    cout &lt;&lt; <span class="str">"Promedio Final: "</span> &lt;&lt; promedio &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+            <div class="consola-compilador">
+                <div class="consola-meta">Terminal Ejecución // Dev-C++ Sim</div>
+                Promedio Final: 90.4<br>Process exited with return value 0
+            </div>
+        </div>
+
+        <!-- PROGRAMA 2 ARREGLOS -->
+        <div class="bloque-codigo-master">
+            <div class="codigo-header"><span class="codigo-titulo">Programa 2: Escáner de Búsqueda Lineal</span></div>
+            <pre><span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kwd">using namespace</span> std;
+
+<span class="typ">int</span> main() {
+    <span class="typ">int</span> codigoProductos[] = {102, 305, 408, 501, 709};
+    <span class="typ">int</span> objetivo = 501;
+    <span class="typ">bool</span> encontrado = <span class="kwd">false</span>;
+
+    <span class="com">// Recorrido buscando coincidencia de ID</span>
+    <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i &lt; 5; i++) {
+        <span class="kwd">if</span> (codigoProductos[i] == objetivo) {
+            cout &lt;&lt; <span class="str">"Producto encontrado en el indice: "</span> &lt;&lt; i &lt;&lt; endl;
+            encontrado = <span class="kwd">true</span>;
+            <span class="kwd">break</span>; <span class="com">// Rompe el bucle al hallar el elemento</span>
+        }
+    }
+
+    <span class="kwd">if</span> (!encontrado) cout &lt;&lt; <span class="str">"Codigo inexistente."</span> &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+            <div class="consola-compilador">
+                <div class="consola-meta">Terminal Ejecución // Dev-C++ Sim</div>
+                Producto encontrado en el indice: 3<br>Process exited with return value 0
+            </div>
+        </div>
+
+        <!-- PROGRAMA 3 ARREGLOS -->
+        <div class="bloque-codigo-master">
+            <div class="codigo-header"><span class="codigo-titulo">Programa 3: Algoritmo de Inversión de Datos</span></div>
+            <pre><span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kwd">using namespace</span> std;
+
+<span class="typ">int</span> main() {
+    <span class="typ">int</span> datos[4] = {10, 20, 30, 40};
+    
+    <span class="com">// Algoritmo de intercambio usando extremos</span>
+    <span class="typ">int</span> tamano = 4;
+    <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i &lt; tamano / 2; i++) {
+        <span class="typ">int</span> temporal = datos[i];
+        datos[i] = datos[tamano - 1 - i];
+        datos[tamano - 1 - i] = temporal;
+    }
+
+    <span class="com">// Impresión del recorrido invertido</span>
+    cout &lt;&lt; <span class="str">"Arreglo Invertido: "</span>;
+    <span class="kwd">for</span> (<span class="typ">int</span> x : datos) {
+        cout &lt;&lt; x &lt;&lt; <span class="str">" "</span>;
+    }
+    cout &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+            <div class="consola-compilador">
+                <div class="consola-meta">Terminal Ejecución // Dev-C++ Sim</div>
+                Arreglo Invertido: 40 30 20 10 <br>Process exited with return value 0
+            </div>
+        </div>
+
+        <!-- JUEGO INTERACTIVO 1: ARREGLOS -->
+        <div class="contenedor-juego">
+            <div class="juego-header">
+                <span class="juego-badge">Juego de Arquitectura 01</span>
+                <h3>🔧 El Restaurador de Sintaxis</h3>
+                <p>El compilador ha detectado errores estructurales en la declaración. Elige la palabra exacta del menú desplegable para reparar el código y evitar que colapse.</p>
+            </div>
+            
+            <div class="bloque-sintaxis-juego">
+                <span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span><br>
+                <span class="typ">int</span> main() {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<!-- SELECT 1 -->
+                <select id="j1-s1" class="select-juego" onchange="verificarJuego1()">
+                    <option value="incorrecto">array</option>
+                    <option value="correcto">int</option>
+                    <option value="incorrecto">vector</option>
+                </select>
+                miLista[3] = {5, 12, 9};<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;std::cout &lt;&lt; miLista[<!-- SELECT 2 -->
+                <select id="j1-s2" class="select-juego" onchange="verificarJuego1()">
+                    <option value="incorrecto">1</option>
+                    <option value="incorrecto">3</option>
+                    <option value="correcto">0</option>
+                </select>
+                ]; <span class="com">// Deseo imprimir el primer elemento (el número 5)</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="kwd">return</span> 0;<br>
+                }
+            </div>
+            <div id="feedback-j1" class="feedback-juego"></div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: VECTORES DINÁMICOS -->
+    <section class="seccion-editorial">
+        <span class="identificador-seccion">Sección 02 // Estructura Dinámica</span>
+        <h2 class="vector-title">El Vector Estándar (std::vector)</h2>
+
+        <h3>¿Qué es un Vector?</h3>
+        <p>Un <strong>vector</strong> es un contenedor de secuencia de la Biblioteca Estándar de C++ (STL) que representa un arreglo dinámico. A diferencia de los arreglos nativos, los vectores poseen la capacidad de expandir o contraer de forma completamente automática su tamaño durante el tiempo de ejecución según las demandas de almacenamiento.</p>
+
+        <h3>Ventajas respecto a los Arreglos</h3>
+        <ul>
+            <li><strong>Dimensión Elástica:</strong> No requiere declarar un tamaño fijo inmutable desde el inicio.</li>
+            <li><strong>Gestión de Memoria Segura:</strong> Libera y reserva bloques de la memoria Heap de forma automática.</li>
+            <li><strong>Funciones Integradas:</strong> Cuenta con un amplio repertorio de métodos nativos para insertar, remover y consultar elementos (como `.push_back()`, `.size()`, o `.clear()`).</li>
+        </ul>
+
+        <div class="contenedor-imagen-real vector-style">
+            <span class="imagen-titulo">Ilustración Real: Comportamiento Elástico de un Vector</span>
+            <div class="grafico-vector-elastico">
+                <div class="celda-dinamica">Item 1</div>
+                <div class="celda-dinamica">Item 2</div>
+                <div class="celda-dinamica">Item 3</div>
+                <div class="celda-dinamica celda-expansion">+ push_back</div>
+            </div>
+            <p class="descripcion-imagen">Descripción: Cuando insertas un nuevo valor, el vector solicita dinámicamente más bloques a la RAM, estirándose sin perder los datos previamente recolectados.</p>
+        </div>
+
+        <h3>Declaración, Inserción y Recorrido</h3>
+        <p>Para manipular vectores es fundamental incluir la biblioteca <code><span class="kwd">#include</span> <span class="str">&lt;vector&gt;</span></code>.</p>
+        <ul>
+            <li><strong>Declaración vacía:</strong> <code>std::vector&lt;<span class="typ">int</span>&gt; misNumeros;</code></li>
+            <li><strong>Agregar elementos al final:</strong> <code>misNumeros.push_back(15);</code></li>
+            <li><strong>Obtener dimensiones en tiempo real:</strong> <code>misNumeros.size();</code></li>
+        </ul>
+
+        <!-- PROGRAMAS COMPLETOS DE VECTORES -->
+        <h3>Ejemplos de Programas Completos (Vectores Dinámicos)</h3>
+        <p>Estudia detenidamente estos tres esquemas de software orientados a la gestión elástica de datos:</p>
+
+        <!-- PROGRAMA 1 VECTORES -->
+        <div class="bloque-codigo-master">
+            <div class="codigo-header"><span class="codigo-titulo">Programa 4: Registro Dinámico de Usuarios</span></div>
+            <pre><span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kwd">#include</span> <span class="str">&lt;vector&gt;</span>
+<span class="kwd">#include</span> <span class="str">&lt;string&gt;</span>
+<span class="kwd">using namespace</span> std;
+
+<span class="typ">int</span> main() {
+    vector&lt;<span class="typ">string</span>&gt; nombres;
+
+    <span class="com">// Inserción dinámica de datos</span>
+    nombres.push_back(<span class="str">"Carlos"</span>);
+    nombres.push_back(<span class="str">"Lizz"</span>);
+    nombres.push_back(<span class="str">"Guillermo"</span>);
+
+    cout &lt;&lt; <span class="str">"Total registrados: "</span> &lt;&lt; nombres.size() &lt;&lt; endl;
+    cout &lt;&lt; <span class="str">"Primer registrado: "</span> &lt;&lt; nombres[0] &lt;&lt; endl;
+    
+    <span class="kwd">return</span> 0;
+}</pre>
+            <div class="consola-compilador">
+                <div class="consola-meta">Terminal Ejecución // Dev-C++ Sim</div>
+                Total registrados: 3<br>Primer registrado: Carlos<br>Process exited with return value 0
+            </div>
+        </div>
+
+        <!-- PROGRAMA 2 VECTORES -->
+        <div class="bloque-codigo-master">
+            <div class="codigo-header"><span class="codigo-titulo">Programa 5: Eliminación y Modificación Dinámica</span></div>
+            <pre><span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kwd">#include</span> <span class="str">&lt;vector&gt;</span>
+<span class="kwd">using namespace</span> std;
+
+<span class="typ">int</span> main() {
+    vector&lt;<span class="typ">int</span>&gt; inventario = {10, 20, 30, 40};
+
+    <span class="com">// Remueve el último elemento ingresado (el número 40)</span>
+    inventario.pop_back();
+
+    <span class="com">// Alteración directa mediante índices</span>
+    inventario[0] = 99;
+
+    cout &lt;&lt; <span class="str">"Inventario resultante: "</span>;
+    <span class="kwd">for</span> (<span class="typ">int</span> item : inventario) {
+        cout &lt;&lt; item &lt;&lt; <span class="str">" "</span>;
+    }
+    cout &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+            <div class="consola-compilador">
+                <div class="consola-meta">Terminal Ejecución // Dev-C++ Sim</div>
+                Inventario resultante: 99 20 30 <br>Process exited with return value 0
+            </div>
+        </div>
+
+        <!-- PROGRAMA 3 VECTORES -->
+        <div class="bloque-codigo-master">
+            <div class="codigo-header"><span class="codigo-titulo">Programa 6: Filtrado Algorítmico de Flujos</span></div>
+            <pre><span class="kwd">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kwd">#include</span> <span class="str">&lt;vector&gt;</span>
+<span class="kwd">using namespace</span> std;
+
+<span class="typ">int</span> main() {
+    vector&lt;<span class="typ">int</span>&gt; valoresEntrada = {15, 22, 8, 37, 40, 11};
+    vector&lt;<span class="typ">int</span>&gt; soloPares;
+
+    <span class="com">// Filtrado por criterio de residuo matemático</span>
+    <span class="kwd">for</span> (<span class="typ">int</span> n : valoresEntrada) {
+        <span class="kwd">if</span> (n % 2 == 0) {
+            soloPares.push_back(n); <span class="com">// Agrega solo si cumple la condición</span>
+        }
+    }
+
+    cout &lt;&lt; <span class="str">"Elementos Pares Filtrados: "</span>;
+    <span class="kwd">for</span> (<span class="typ">int</span> par : soloPares) {
+        cout &lt;&lt; par &lt;&lt; <span class="str">" "</span>;
+    }
+    cout &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+            <div class="consola-compilador">
+                <div class="consola-meta">Terminal Ejecución // Dev-C++ Sim</div>
+                Elementos Pares Filtrados: 22 8 40 <br>Process exited with return value 0
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: MATRIZ DE DIFERENCIAS -->
+    <section class="seccion-editorial">
+        <span class="identificador-seccion">Sección 03 // Confrontación Técnica</span>
+        <h2>La Brecha entre Ambas Estructuras</h2>
+        <p>Para consolidar tus conocimientos de nivel máster, revisemos la tabla comparativa definitiva de rendimiento de hardware:</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Criterio Analítico</th>
+                    <th>Arreglo Fijo (Array)</th>
+                    <th>Vector Estándar (std::vector)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Tamaño / Capacidad</strong></td>
+                    <td>Estático e inmutable desde la compilación.</td>
+                    <td>Dinámico. Crece y decrece bajo demanda.</td>
+                </tr>
+                <tr>
+                    <td><strong>Ubicación en Memoria</strong></td>
+                    <td>Memoria Stack (Rápida, pero limitada).</td>
+                    <td>Memoria Heap (Flexible, de gran volumen).</td>
+                </tr>
+                <tr>
+                    <td><strong>Inserción de Datos</strong></td>
+                    <td>Manual, asignando directamente al índice.</td>
+                    <td>Automatizada vía método <code>.push_back()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Rendimiento</strong></td>
+                    <td>Ligeramente más veloz en microcontroladores.</td>
+                    <td>Consumo de CPU óptimo para aplicaciones de software complejas.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- JUEGO INTERACTIVO 2: DESCIFRADOR DE CONCEPTOS -->
+    <section class="seccion-editorial" style="background: #edf4f7; border-color: #bcd4de;">
+        <span class="identificador-seccion" style="color: var(--acento-vector);">Juego de Lógica 02</span>
+        <h2 class="vector-title">🧠 El Descifrador de Significados</h2>
+        <p>Demuestra tu dominio conceptual. Vincula el comando o palabra clave de la izquierda con su correspondiente rol de ejecución a la derecha seleccionando ambos bloques.</p>
+
+        <div class="grid-descifrador">
+            <!-- Bloques Izquierda (Términos) -->
+            <div class="columna-botones-juego" id="zona-terminos">
+                <button class="btn-concepto" data-id="1" onclick="seleccionarTermino(this)">push_back(valor)</button>
+                <button class="btn-concepto" data-id="2" onclick="seleccionarTermino(this)">miArreglo[0]</button>
+                <button class="btn-concepto" data-id="3" onclick="seleccionarTermino(this)">size()</button>
+                <button class="btn-concepto" data-id="4" onclick="seleccionarTermino(this)">pop_back()</button>
+            </div>
+            
+            <!-- Bloques Derecha (Significados) -->
+            <div class="columna-botones-juego" id="zona-significados">
+                <button class="btn-concepto" data-id="3" onclick="seleccionarSignificado(this)">Devuelve la cantidad actual de celdas ocupadas.</button>
+                <button class="btn-concepto" data-id="1" onclick="seleccionarSignificado(this)">Inserta un elemento al final de la cola del vector.</button>
+                <button class="btn-concepto" data-id="4" onclick="seleccionarSignificado(this)">Elimina el último registro guardado en la estructura.</button>
+                <button class="btn-concepto" data-id="2" onclick="seleccionarSignificado(this)">Accede a la primera casilla física de la colección.</button>
+            </div>
+        </div>
+
+        <button class="btn-verificar" onclick="evaluarEmparejamiento()">Verificar Enlaces</button>
+        <div id="feedback-j2" class="feedback-juego" style="color: var(--acento-vector);"></div>
+    </section>
+
+    <footer>
+        <p>Compendio Editorial Técnico de C++ // Diseñado exclusivamente para el desarrollo interactivo.</p>
+    </footer>
+</div>
+
+<script>
+    // LÓGICA DEL JUEGO 1: RESTAURADOR DE SINTAXIS
+    function verificarJuego1() {
+        const s1 = document.getElementById('j1-s1');
+        const s2 = document.getElementById('j1-s2');
+        const msg = document.getElementById('feedback-j1');
+
+        if(s1.value === "correcto") s1.classList.add('correcto'); else s1.classList.remove('correcto');
+        if(s2.value === "correcto") s2.classList.add('correcto'); else s2.classList.remove('correcto');
+
+        if(s1.value === "correcto" && s2.value === "correcto") {
+            msg.innerHTML = "✨ ¡Código Restaurado! La declaración de tipo entero y el acceso al índice inicial 0 son matemáticamente impecables.";
+            msg.style.color = "var(--verde-exito)";
+        } else {
+            msg.innerHTML = "⚠️ El compilador sigue arrojando errores en consola. Sigue inspeccionando la sintaxis.";
+            msg.style.color = "#b91c1c";
+        }
+    }
+
+    // LÓGICA DEL JUEGO 2: DESCIFRADOR DE CONCEPTOS
+    let terminoSeleccionado = null;
+    let significadoSeleccionado = null;
+    let parejasCompletadas = 0;
+
+    function seleccionarTermino(btn) {
+        if(btn.classList.contains('emparejado')) return;
+        document.querySelectorAll('#zona-terminos .btn-concepto').forEach(b => b.classList.remove('seleccionado'));
+        btn.classList.add('seleccionado');
+        terminoSeleccionado = btn;
+    }
+
+    function seleccionarSignificado(btn) {
+        if(btn.classList.contains('emparejado')) return;
+        document.querySelectorAll('#zona-significados .btn-concepto').forEach(b => b.classList.remove('seleccionado'));
+        btn.classList.add('seleccionado');
+        significadoSeleccionado = btn;
+    }
+
+    function evaluarEmparejamiento() {
+        const feedback = document.getElementById('feedback-j2');
+        
+        if (!terminoSeleccionado || !significadoSeleccionado) {
+            feedback.innerHTML = "Selecciona un bloque de cada columna antes de proceder.";
+            feedback.style.color = "#b91c1c";
+            return;
+        }
+
+        if (terminoSeleccionado.dataset.id === significadoSeleccionado.dataset.id) {
+            terminoSeleccionado.classList.remove('seleccionado');
+            significadoSeleccionado.classList.remove('seleccionado');
+            
+            terminoSeleccionado.classList.add('emparejado');
+            significadoSeleccionado.classList.add('emparejado');
+            
+            parejasCompletadas++;
+            feedback.innerHTML = "✔ ¡Enlace correcto!";
+            feedback.style.color = "var(--verde-exito)";
+            
+            terminoSeleccionado = null;
+            significadoSeleccionado = null;
+
+            if (parejasCompletadas === 4) {
+                feedback.innerHTML = "🎉 ¡Felicidades! Has completado el Descifrador de Conceptos con éxito.";
+                feedback.style.color = "var(--acento-vector)";
+            }
+        } else {
+            feedback.innerHTML = "❌ Los componentes lógicos no coinciden. Intenta de nuevo.";
+            feedback.style.color = "#b91c1c";
+            
+            terminoSeleccionado.classList.remove('seleccionado');
+            significadoSeleccionado.classList.remove('seleccionado');
+            terminoSeleccionado = null;
+            significadoSeleccionado = null;
+        }
+    }
+</script>
+
+</body>
+</html>

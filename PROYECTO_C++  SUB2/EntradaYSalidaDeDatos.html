@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujos de Entrada y Salida - C++</title>
+    <style>
+        :root {
+            --fondo: #f4f3ef;
+            --texto-oscuro: #1d1d1f;
+            --tarjeta-bg: #ffffff;
+            --acento: #8c7853; 
+            --acento-claro: #f0ede7;
+            --consola-bg: #0d0d0f;
+            --borde: #e5e5e0;
+            --input-stream: #4a90e2;
+            --output-stream: #e2a14a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--fondo); color: var(--texto-oscuro); padding: 40px 20px; line-height: 1.6; }
+
+        .contenedor { max-width: 1100px; margin: 0 auto; }
+
+        /* Navegación Superior */
+        .btn-regresar {
+            display: inline-flex;
+            align-items: center;
+            color: var(--acento);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 40px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .btn-regresar:hover { color: var(--texto-oscuro); transform: translateX(-4px); }
+
+        header { margin-bottom: 50px; }
+        header h1 { font-size: 2.8rem; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; }
+        header p { color: #6c757d; font-size: 1.1rem; margin-top: 8px; font-style: italic; }
+
+        /* ARQUITECTURA DE FLUJOS (INPUT / OUTPUT) */
+        .grid-conceptos-flujo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .tarjeta-flujo {
+            background: var(--tarjeta-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid var(--borde);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tarjeta-flujo h2 { font-size: 1.4rem; font-weight: 400; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .tarjeta-flujo p { color: #495057; text-align: justify; font-size: 0.98rem; margin-bottom: 20px; }
+        
+        .badge-flujo { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-flujo.input-badge { background: #e3f2fd; color: var(--input-stream); }
+        .badge-flujo.output-badge { background: #fff3e0; color: var(--output-stream); }
+
+        .img-flujo-card { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; }
+
+        /* SECCIÓN COMANDOS BÁSICOS: COUT Y CIN */
+        .titulo-seccion {
+            font-size: 1.3rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 8px;
+        }
+
+        .grid-comandos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .tarjeta-comando {
+            background: var(--tarjeta-bg);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            padding: 30px;
+        }
+        .comando-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .comando-header code { font-size: 1.3rem; font-weight: bold; color: var(--acento); font-family: monospace; }
+        .comando-sintaxis { background: #faf9f6; border-left: 4px solid var(--acento); padding: 12px; font-family: monospace; font-size: 0.92rem; margin: 15px 0; color: #333; }
+        
+        /* LABORATORIO TERMINAL INTERACTIVO */
+        .workspace-simulador {
+            background: var(--consola-bg);
+            color: #f5f5f7;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+            margin-bottom: 50px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+        }
+
+        .panel-controles-io { display: flex; flex-direction: column; gap: 20px; }
+        .panel-controles-io h3 { font-weight: 300; font-size: 1.4rem; letter-spacing: 1px; color: #fff; margin-bottom: 5px; }
+        
+        .caja-entrada-simulada { display: flex; flex-direction: column; gap: 8px; }
+        .caja-entrada-simulada label { font-size: 0.8rem; color: #a1a1a6; text-transform: uppercase; letter-spacing: 1px; }
+        .input-live { padding: 12px; background: #1e1e20; border: 1px solid #3a3a3c; color: #fff; border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.2s; }
+        .input-live:focus { border-color: var(--acento); }
+
+        .btn-pipeline { background: var(--acento); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; }
+        .btn-pipeline:hover { background: var(--acento-hover); transform: translateY(-2px); }
+
+        /* Pantalla de la Consola Virtual */
+        .monitor-consola { background: #000; border: 1px solid #2d2d30; border-radius: 12px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; font-family: 'Consolas', monospace; }
+        .monitor-header { display: flex; gap: 6px; margin-bottom: 15px; border-bottom: 1px solid #1a1a1c; padding-bottom: 10px; }
+        .circulo-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .c-red { background: #ff5f56; }
+        .c-yellow { background: #ffbd2e; }
+        .c-green { background: #27c93f; }
+
+        .monitor-screen { color: #00ff00; font-size: 0.95rem; line-height: 1.6; flex-grow: 1; white-space: pre-line; }
+        .pipeline-visual { margin-top: 15px; background: #111; padding: 10px; border-radius: 6px; border: 1px solid #222; font-size: 0.8rem; color: #858585; text-align: center; }
+
+        /* PROGRAMA COMPLETO DE EJEMPLO */
+        .bloque-codigo-final {
+            background: #fff;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 35px;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 35px;
+            align-items: center;
+        }
+        .codigo-estatico { background: #1e1e1e; padding: 25px; border-radius: 12px; font-family: 'Consolas', monospace; font-size: 0.92rem; color: #d4d4d4; line-height: 1.5; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .keyword { color: #569cd6; }
+        .include { color: #c586c0; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+
+        .explicacion-codigo h4 { font-size: 1.25rem; font-weight: 400; margin-bottom: 12px; color: var(--acento); }
+        .explicacion-codigo p { font-size: 0.95rem; color: #495057; text-align: justify; margin-bottom: 15px; }
+        .img-codigo-decorativa { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        @media (max-width: 850px) {
+            .grid-conceptos-flujo, .grid-comandos, .workspace-simulador, .bloque-codigo-final { grid-template-columns: 1fr; }
+        }
+
+        footer { text-align: center; margin-top: 50px; padding-top: 25px; border-top: 1px solid var(--borde); }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+
+    <a href="Conocimientos.html#contenidos" class="btn-regresar">← Volver al Índice</a>
+
+    <header>
+        <h1>Entrada y Salida de Datos</h1>
+        <p>Domina los canales de comunicación interactiva entre el usuario y el corazón de tu software.</p>
+    </header>
+
+    <!-- 1 & 2. CONCEPTOS DE ENTRADA Y SALIDA -->
+    <section class="grid-conceptos-flujo">
+        
+        <div class="tarjeta-flujo">
+            <div>
+                <div class="comando-header">
+                    <h2>¿Qué es la Entrada de Datos?</h2>
+                    <span class="badge-flujo input-stream">Teclado → Sistema</span>
+                </div>
+                <p>
+                    Es el mecanismo fundamental que <strong>permite al usuario introducir información externa</strong> (números, palabras, decisiones) directamente al programa en pleno tiempo de ejecución. Sin la entrada de datos, las aplicaciones serían estáticas y predecibles, incapaces de adaptarse a lo que el operador requiere procesar en el momento.
+                </p>
+            </div>
+            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?q=80&w=500&auto=format&fit=crop" alt="Keyboard Input" class="img-flujo-card">
+        </div>
+
+        <div class="tarjeta-flujo">
+            <div>
+                <div class="comando-header">
+                    <h2>¿Qué es la Salida de Datos?</h2>
+                    <span class="badge-flujo output-badge">Sistema → Monitor</span>
+                </div>
+                <p>
+                    Es el proceso inverso que <strong>permite al programa mostrar u otorgar información visual</strong> de retorno al usuario. Se utiliza tanto para guiar al operador mediante mensajes e indicaciones textuales, como para desplegar los resultados finales obtenidos tras la ejecución de las operaciones algorítmicas internas.
+                </p>
+            </div>
+            <img src="https://images.unsplash.com/photo-1547119957-637f8679db1e?q=80&w=500&auto=format&fit=crop" alt="Monitor Display" class="img-flujo-card">
+        </div>
+
+    </section>
+
+    <!-- 3 & 4. INSTRUCCIONES CIN Y COUT -->
+    <h3 class="titulo-seccion">Los Canales de Control Estándar</h3>
+    <section class="grid-comandos">
+        
+        <div class="tarjeta-comando">
+            <div class="comando-header">
+                <code>Instrucción cin</code>
+                <span class="badge-flujo input-badge">Extractor (>>)</span>
+            </div>
+            <p><strong>¿Para qué sirve?</strong> Es el objeto de la biblioteca estándar diseñado para capturar la información que entra por el flujo de entrada (el teclado). Utiliza el operador de extracción de flujo <code>>></code>.</p>
+            <div class="comando-sintaxis">Sintaxis: cin >> nombreVariable;</div>
+            <p style="font-size:0.88rem; color:#6c757d;"><em>Ejemplo real: Si declaras un entero, <code>cin >> edad;</code> esperará a que el usuario digite su edad en la terminal del sistema.</em></p>
+        </div>
+
+        <div class="tarjeta-comando">
+            <div class="comando-header">
+                <code>Instrucción cout</code>
+                <span class="badge-flujo output-badge">Inserción (&lt;&lt;)</span>
+            </div>
+            <p><strong>¿Para qué sirve?</strong> Es el canal responsable de inyectar streams de información hacia la pantalla de consola estándar. Trabaja en simbiosis con el operador de inserción de flujo <code>&lt;&lt;</code>.</p>
+            <div class="comando-sintaxis">Sintaxis: cout &lt;&lt; "Mensaje explicativo";</div>
+            <p style="font-size:0.88rem; color:#6c757d;"><em>Ejemplo real: <code>cout &lt;&lt; "Hola Lizz";</code> proyectará inmediatamente esas letras en la pantalla del usuario.</em></p>
+        </div>
+
+    </section>
+
+    <!-- 5 & 6. LABORATORIO Y SIMULADOR INTERACTIVO (LECTURA Y IMPRESIÓN) -->
+    <h3 class="titulo-seccion">Laboratorio de Streams Interactivos en Vivo</h3>
+    <section class="workspace-simulador">
+        
+        <div class="panel-controles-io">
+            <h3>Consola de Inyección</h3>
+            <p style="color:#a1a1a6; font-size:0.88rem;">Experimenta paso a paso cómo se realiza la <strong>lectura de datos</strong> y cómo se <strong>muestran los resultados</strong> combinando variables.</p>
+            
+            <div class="caja-entrada-simulada">
+                <label>1. Ingresa tu materia favorita (Dato de entrada)</label>
+                <input type="text" id="live-materia" class="input-live" value="Programacion">
+            </div>
+
+            <div class="caja-entrada-simulada">
+                <label>2. Ingresa tu calificación meta</label>
+                <input type="number" id="live-nota" class="input-live" value="10">
+            </div>
+
+            <button class="btn-pipeline" onclick="compilarYCorrerFlujo()">Ejecutar Flujo Completo</button>
+            
+            <div class="pipeline-visual" id="pipeline-status">
+                Dirección de canales estable. Listo para iniciar.
+            </div>
+        </div>
+
+        <!-- MONITOR DE CONSOLA VIRTUAL -->
+        <div class="monitor-consola">
+            <div class="monitor-header">
+                <div class="circulo-dot c-red"></div>
+                <div class="circulo-dot c-yellow"></div>
+                <div class="circulo-dot c-green"></div>
+                <span style="font-size:0.75rem; color:#6c757d; margin-left:10px;">Terminal de Depuración - Simulación C++</span>
+            </div>
+            <div class="monitor-screen" id="pantalla-consola">
+                [Presiona el botón de arriba para ver las instrucciones simuladas en acción]
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 7. PROGRAMA COMPLETO DE EJEMPLO ASIMÉTRICO -->
+    <h3 class="titulo-seccion">Código Fuente de Integración Estándar</h3>
+    <section class="bloque-codigo-final">
+        
+        <div class="codigo-estatico">
+<span class="include">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="keyword">int</span> <span class="function">main</span>() {
+    <span class="comment">// 5. Lectura de datos: Declaración de variable receptora</span>
+    <span class="keyword">int</span> numeroUsuario;
+
+    <span class="comment">// 4. Instrucción cout para guiar al usuario</span>
+    cout &lt;&lt; <span class="string">"Introduce tu numero de la suerte: "</span>;
+
+    <span class="comment">// 3. Instrucción cin para absorber el flujo del teclado</span>
+    cin &gt;&gt; numeroUsuario;
+
+    <span class="comment">// 6. Mostrar resultados: Combinación de texto y variables</span>
+    cout &lt;&lt; <span class="string">"El numero guardado en memoria es: "</span> &lt;&lt; numeroUsuario &lt;&lt; endl;
+
+    <span class="keyword">return</span> <span class="string">0</span>;
+}
+        </div>
+
+        <div class="explicacion-codigo">
+            <h4>Anatomía del Programa de Ejemplo</h4>
+            <p>
+                Este software condensa todo el temario analizado de forma coherente: primero, se reserva un espacio en memoria RAM; luego, <code>cout</code> proyecta una instrucción en pantalla para solicitar un dato. 
+            </p>
+            <p>
+                Acto seguido, el programa detiene momentáneamente su ejecución esperando a que el objeto <code>cin</code> capture el flujo del teclado y guarde el número directamente dentro de la variable <code>numeroUsuario</code>. Finalmente, se encadenan operadores de inserción para imprimir de vuelta un mensaje estático fusionado con el valor dinámico recuperado de la memoria.
+            </p>
+            <img src="https://images.unsplash.com/photo-1618401471353-b98aedd07871?q=80&w=500&auto=format&fit=crop" alt="Digital Design Technology" class="img-codigo-decorativa">
+        </div>
+
+    </section>
+
+    <footer>
+        <a href="Conocimientos.html#contenidos" class="btn-regresar">Volver a la galería de temas ↑</a>
+    </footer>
+
+</div>
+
+<script>
+    function compilarYCorrerFlujo() {
+        const materia = document.getElementById('live-materia').value.trim() || 'C++';
+        const nota = document.getElementById('live-nota').value || '10';
+        
+        const pantalla = document.getElementById('pantalla-consola');
+        const pipelineStatus = document.getElementById('pipeline-status');
+
+        // Animación simulada de la terminal en pasos de tiempo reales de compilación
+        pantalla.innerHTML = "Compilando archivo interactivo...\nEnlazando con &lt;iostream&gt;...";
+        pipelineStatus.style.color = "#ffbd2e";
+        pipelineStatus.innerHTML = "🔄 Procesando e inyectando flujos de datos en RAM...";
+
+        setTimeout(() => {
+            pantalla.innerHTML = `Introduce tu materia favorita: <span style="color:#fff;">${materia}</span>\n`;
+            pantalla.innerHTML += `Introduce tu calificación meta: <span style="color:#fff;">${nota}</span>\n\n`;
+            
+            // Simulación de salida combinada del cout
+            pantalla.innerHTML += `<span style="color:#fff;">[SALIDA COUT]: Tu meta en la materia de <strong>${materia}</strong> es obtener un <strong>${nota}</strong>!</span>\n\n`;
+            pantalla.innerHTML += `<span style="color:#858585;">Process exited with return value 0. Execution completed.</span>`;
+            
+            pipelineStatus.style.color = "#27c93f";
+            pipelineStatus.innerHTML = `✓ cin &gt;&gt; guardó "${materia}" y cout &lt;&lt; lo imprimió correctamente.`;
+        }, 1200);
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introducción a la Programación - C++</title>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* VOLVER A CONTENIDOS */
+        .volver {
+            border-bottom: 1px solid #e0ddd8;
+            padding: 20px 30px;
+        }
+
+        .volver a {
+            text-decoration: none;
+            color: #232323;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: .3s;
+        }
+
+        .volver a:hover {
+            color: #a19f9d;
+            padding-left: 5px;
+        }
+
+        /* ESTILOS BASE Y PALETA DE COLORES (CREMA Y OSCURO) */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f3ef;
+            color: #232323;
+        }
+
+        header {
+            background: #232323;
+            color: white;
+            padding: 60px 20px;
+        }
+
+        .header-contenido {
+            max-width: 800px;
+            margin: auto;
+            text-align: left;
+        }
+
+        header h1 {
+            margin: 0;
+            text-transform: uppercase;
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            padding-left: 10px;
+        }
+
+        header p {
+            color: #a19f9d;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin: 10px auto 0 auto;
+            max-width: 800px;
+            text-align: left;
+        }
+
+        .contenido {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .seccion-card {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            margin-bottom: 35px;
+            transition: transform 0.3s ease;
+            border: 1px solid #ebe7e1;
+            overflow: hidden;
+        }
+
+        .seccion-card:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: #232323;
+            font-weight: 400;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0eee9;
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #232323;
+        }
+
+        p {
+            line-height: 1.8;
+            text-align: justify;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        ul {
+            line-height: 1.8;
+            color: #555;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .imagen-seccion {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 15px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid #eadecc;
+        }
+
+        /* -----------------------------------------------------------
+           TARJETAS 3D FLIP ORIGINALES (CON CLIC ACTIVO)
+        ----------------------------------------------------------- */
+        .contenedor-flips {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+            perspective: 1000px;
+        }
+
+        .tarjeta-flip {
+            height: 250px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        /* Clase activa controlada por JS original */
+        .tarjeta-flip.volteada {
+            transform: rotateY(180deg);
+        }
+
+        .cara {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #eadecc;
+        }
+
+        .cara.frontal {
+            background: #faf9f6;
+            color: #232323;
+            text-align: center;
+        }
+
+        .cara.frontal h3 {
+            font-size: 1.4rem;
+            margin: 0;
+        }
+
+        .cara.frontal .hint {
+            font-size: 0.8rem;
+            color: #a19f9d;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cara.posterior {
+            background: #232323;
+            color: #f4f3ef;
+            transform: rotateY(180deg);
+        }
+
+        .cara.posterior p {
+            color: #dfdeda;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* -----------------------------------------------------------
+           SELECTOR INTERACTIVO DE NIVELES DE LENGUAJE
+        ----------------------------------------------------------- */
+        .selector-niveles {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .tab-nivel {
+            flex: 1;
+            padding: 15px;
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .tab-nivel.activo, .tab-nivel:hover {
+            background: #232323;
+            color: white;
+            border-color: #232323;
+        }
+
+        .panel-contenido-nivel {
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .panel-contenido-nivel.activo {
+            display: block;
+        }
+
+        /* -----------------------------------------------------------
+           SIMULADOR DE TRADUCCIÓN DE CÓDIGO
+        ----------------------------------------------------------- */
+        .simulador-traduccion {
+            background: #232323;
+            color: #a19f9d;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .simulador-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .columna-codigo {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .columna-codigo h4 {
+            margin-top: 0;
+            color: white;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+
+        .codigo-linea {
+            color: #a6e22e;
+        }
+
+        /* -----------------------------------------------------------
+           CONVERTIDOR INTERACTIVO ORIGINAL (CÓDIGO FUENTE A MÁQUINA)
+        ----------------------------------------------------------- */
+        .caja-convertidor {
+            background: #faf9f6;
+            border: 1px solid #eadecc;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .pantalla-codigo {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: left;
+            min-height: 60px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        /* VIDEO RESPONSIVO Y GALERÍA */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin: 25px 0;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .grid-imagenes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .tarjeta-imagen {
+            background: #fbfbfa;
+            border: 1px solid #eadecc;
+            border-radius: 16px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            color: #232323;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+        }
+
+        .tarjeta-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.4s ease;
+            filter: brightness(80%);
+        }
+
+        .tarjeta-imagen:hover img {
+            transform: scale(1.05);
+            filter: brightness(95%);
+        }
+
+        .texto-imagen {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            padding: 12px 0;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-align: center;
+            border-top: 1px solid #eadecc;
+        }
+
+        /* CHECKLIST CON BARRA DE PROGRESO */
+        .contenedor-progreso {
+            background: #f4f3ef;
+            height: 8px;
+            border-radius: 4px;
+            width: 100%;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .barra-progreso {
+            height: 100%;
+            width: 0%;
+            background: #232323;
+            transition: width 0.4s ease;
+        }
+
+        .lista-pasos {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .item-paso {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            background: #fbfbfa;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .item-paso:hover {
+            background: #f4f3ef;
+        }
+
+        .item-paso input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #232323;
+            cursor: pointer;
+        }
+
+        /* CUESTIONARIO (QUIZ) */
+        .quiz-bloque {
+            background: #fbfbfa;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .quiz-pregunta {
+            font-weight: 500;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .opciones-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-opcion {
+            background: white;
+            border: 1px solid #dcdad4;
+            padding: 14px 20px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-opcion:hover {
+            background: #f4f3ef;
+            border-color: #a19f9d;
+        }
+
+        .opcion-correcta {
+            background: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: 600;
+        }
+
+        .opcion-incorrecta {
+            background: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+
+        .feedback-quiz {
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .btn-contenedor {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            background: #232323;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            background: #444;
+        }
+
+        @media (max-width:768px){
+            .contenedor-flips, .selector-niveles, .simulador-grid, .grid-imagenes {
+                grid-template-columns: 1fr;
+            }
+            .selector-niveles { flex-direction: column; }
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="volver">
+        <a href="javascript:history.back()">← Volver a contenidos</a>
+    </div>
+
+    <header>
+        <div class="header-contenido">
+            <h1>INTRODUCCIÓN A LA PROGRAMACIÓN</h1>
+            <p>Unidad 1: Fundamentos Básicos y Conceptos Clave de Software</p>
+        </div>
+    </header>
+
+    <div class="contenido">
+
+        <!-- SECCIÓN 1: ¿QUÉ ES UN PROGRAMA Y UN LENGUAJE? (RESTAURADO CON LOGICA CLICK/FLIP FIJA) -->
+        <div class="seccion-card">
+            <h2><span>📌</span> Conceptos Fundamentales</h2>
+            <p>Para adentrarnos en el mundo del desarrollo de software, es vital comprender los dos pilares esenciales que hacen posible la tecnología. ¡Haz clic en las tarjetas para voltearlas y leer la definición!</p>
+            
+            <div class="contenedor-flips">
+                <!-- Tarjeta 1 -->
+                <div class="tarjeta-flip" onclick="voltearTarjeta(this)">
+                    <div class="cara frontal">
+                        <h3>💾 ¿Qué es un programa?</h3>
+                        <div class="hint">Haz clic para descubrir ⟳</div>
+                    </div>
+                    <div class="cara posterior">
+                        <p>Un <strong>programa</strong> es un conjunto de instrucciones u órdenes lógicas, escritas en secuencia, destinadas a ser ejecutadas por una computadora para resolver un problema específico o realizar una tarea determinada.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2 -->
+                <div class="tarjeta-flip" onclick="voltearTarjeta(this)">
+                    <div class="cara frontal">
+                        <h3>🗣️ ¿Qué es un lenguaje de programación?</h3>
+                        <div class="hint">Haz clic para descubrir ⟳</div>
+                    </div>
+                    <div class="cara posterior">
+                        <p>Un <strong>lenguaje de programación</strong> es el canal, la interfaz y la estructura de reglas gramaticales y sintácticas formalizadas que permite a un ser humano comunicarse y dictarle instrucciones precisas a un sistema informático.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: TIPOS DE LENGUAJES DE PROGRAMACIÓN (CON IMÁGENES DENTRO DE CADA NIVEL) -->
+        <div class="seccion-card">
+            <h2><span>⚙️</span> Tipos de Lenguajes de Programación</h2>
+            <p>Los lenguajes se clasifican según su nivel de abstracción y proximidad con los componentes físicos del procesador. Elige un nivel para inspeccionar sus características:</p>
+
+            <div class="selector-niveles">
+                <div class="tab-nivel activo" onclick="cambiarNivel(0)">Lenguaje Máquina</div>
+                <div class="tab-nivel" onclick="cambiarNivel(1)">Bajo Nivel</div>
+                <div class="tab-nivel" onclick="cambiarNivel(2)">Alto Nivel</div>
+            </div>
+
+            <!-- Panel 1 -->
+            <div id="panel-maquina" class="panel-contenido-nivel activo">
+                <h3>📟 Lenguaje Máquina (Nivel Nativo)</h3>
+                <p>Es el sistema nativo compuesto enteramente por código <strong>binario (0 y 1)</strong>. Representa los impulsos eléctricos que el procesador entiende inmediatamente sin traducciones intermedias.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=950&q=80" alt="Código binario nativo hardware">
+            </div>
+
+            <!-- Panel 2 -->
+            <div id="panel-bajo" class="panel-contenido-nivel">
+                <h3>🛠️ Lenguaje de Bajo Nivel (Ensamblador)</h3>
+                <p>Como el lenguaje <strong>Assembly</strong>. Utiliza códigos mnemotécnicos abreviados (como ADD, MOV, SUB) para dar instrucciones concretas ligadas directamente a la arquitectura física del hardware.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1605379399642-870262d3d051?auto=format&fit=crop&w=950&q=80" alt="Líneas de código de bajo nivel assembler">
+            </div>
+
+            <!-- Panel 3 -->
+            <div id="panel-alto" class="panel-contenido-nivel">
+                <h3>🚀 Lenguaje de Alto Nivel (Humano/Lógico)</h3>
+                <p>Como <strong>C++, Python o Java</strong>. Utilizan estructuras gramaticales lógicas muy cercanas al idioma humano (inglés). Abstraen las complejidades físicas permitiendo que un mismo programa sea portable.</p>
+                <img class="imagen-seccion" src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=950&q=80" alt="Código de alto nivel en laptop">
+            </div>
+        </div>
+
+        <!-- SIMULADOR INTERACTIVO DE TRADUCCIÓN DE CÓDIGO (CONSERVADO PERFECTO) -->
+        <div class="seccion-card">
+            <h2><span>💻</span> Simulador de Traducción en Tiempo Real</h2>
+            <p>Mira cómo cambia visualmente una instrucción desde el lenguaje estructurado de alto nivel hasta que la computadora lo procesa en código máquina binario puro:</p>
+            
+            <div class="simulador-traduccion">
+                <strong>// Línea de simulación de entorno ejecutable</strong>
+                <div class="simulador-grid">
+                    <div class="columna-codigo">
+                        <h4>Alto Nivel (C++)</h4>
+                        <div class="codigo-linea">int x = 5 + 2;</div>
+                    </div>
+                    <div class="columna-codigo">
+                        <h4>Bajo Nivel (Ensamblador)</h4>
+                        <div class="codigo-linea" style="color: #66d9ef;">MOV EAX, 5<br>ADD EAX, 2</div>
+                    </div>
+                    <div class="columna-codigo">
+                        <h4>Código Máquina (Binario)</h4>
+                        <div class="codigo-linea" style="color: #f92672;">01011101 00000101<br>00000011 00000010</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE MATERIAL AUDIOVISUAL -->
+        <div class="seccion-card">
+            <h2><span>🎬</span> Video Explicativo: Introducción al Pensamiento Lógico</h2>
+            <p>Visualiza el siguiente fragmento didáctico que detalla cómo se estructuran las instrucciones de software:</p>
+            <div class="video-wrapper">
+                <iframe width="560" height="315" src="https://www.youtube.com/embed/aRpHKvwlltU?si=SS14pd09p1OR031A" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: CÓDIGO FUENTE VS MÁQUINA + CONVERTIDOR INTERACTIVO RECUPERADO -->
+        <div class="seccion-card">
+            <h2><span>📄</span> Código Fuente y Código Máquina</h2>
+            <p>En el trayecto del desarrollo de un software intervienen dos tipos de representaciones drásticamente opuestas pero complementarias:</p>
+            <ul>
+                <li><strong>Código Fuente:</strong> Es el texto plano legible redactado enteramente por el programador siguiendo las normas sintácticas de un lenguaje estructurado de alto nivel.</li>
+                <li><strong>Código Máquina:</strong> Es el archivo binario final ejecutable generado por la computadora que contiene únicamente instrucciones de bits comprensibles.</li>
+            </ul>
+
+            <div class="grid-imagenes">
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1607799279861-4dd421887fb3?auto=format&fit=crop&w=500&q=80" alt="Código Fuente legible en pantalla">
+                    <div class="texto-imagen">📷 Código Fuente: Legible por Humanos (.cpp)</div>
+                </div>
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=500&q=80" alt="Código binario digital">
+                    <div class="texto-imagen">📷 Código Máquina: Binario Puro (0 y 1)</div>
+                </div>
+            </div>
+
+            <!-- CONVERTIDOR DINÁMICO QUE HABÍA SIDO REMOVIDO POR ERROR -->
+            <div class="caja-convertidor">
+                <h3>⚡ Interactiva: Convertir de Humano a Máquina</h3>
+                <p>Haz clic abajo para simular cómo el compilador devora el código humano estructurado y lo escupe como impulsos binarios:</p>
+                <div class="pantalla-codigo" id="consolaInteractiva">
+                    cout << "Hola Mundo";
+                </div>
+                <button class="btn" onclick="simularCompiladoOriginal()">¡Traducir a Código Máquina ahora!</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: PROCESO DE COMPILACIÓN (CHECKLIST INTERACTIVO RESTAURADO) -->
+        <div class="seccion-card">
+            <h2><span>🔄</span> El Proceso de Compilación</h2>
+            <p>La <strong>compilación</strong> es el proceso de transformación mediante el cual un software especial traduce de forma integral el código fuente de alto nivel a código máquina ejecutable.</p>
+            
+            <img class="imagen-seccion" src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=950&q=80" alt="Pantalla de desarrollo">
+
+            <h3>🛠️ Fases del Ciclo de Traducción y Ejecución</h3>
+            <p>Haz clic y marca las fases secuenciales para comprender detalladamente cómo viaja el código de C++ hacia el procesador:</p>
+            
+            <div class="contenedor-progreso">
+                <div class="barra-progreso" id="miBarra"></div>
+            </div>
+
+            <div class="lista-pasos">
+                <label class="item-paso">
+                    <input type="checkbox" class="chk-paso" onclick="actualizarProgreso()">
+                    <span><strong>Fase 1: Preprocesamiento:</strong> Revisa las directivas que inician con el símbolo <code>#</code> (como <code>#include</code>).</span>
+                </label>
+                <label class="item-paso">
+                    <input type="checkbox" class="chk-paso" onclick="actualizarProgreso()">
+                    <span><strong>Fase 2: Análisis Sintáctico:</strong> Se verifica meticulosamente que no existan errores de ortografía de código o falta de puntos y comas (<code>;</code>).</span>
+                </label>
+                <label class="item-paso">
+                    <input type="checkbox" class="chk-paso" onclick="actualizarProgreso()">
+                    <span><strong>Fase 3: Traducción y Enlazado (Linker):</strong> Se genera el código objeto intermedio y une tu lógica creando el archivo final <code>.exe</code>.</span>
+                </label>
+                <label class="item-paso">
+                    <input type="checkbox" class="chk-paso" onclick="actualizarProgreso()">
+                    <span><strong>Fase 4: Ejecución Nativa:</strong> El procesador recibe el bloque binario completo y ejecuta las instrucciones.</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 5: CONCLUSIÓN -->
+        <div class="seccion-card">
+            <h2><span>💡</span> Conclusión: Importancia de la Programación</h2>
+            <p>Saber programar va más allá de escribir líneas de texto en un editor; representa adquirir la habilidad de actuar con <strong>pensamiento crítico, abstracto y lógico</strong> para descomponer problemas masivos en pasos diminutos y solucionables.</p>
+        </div>
+
+        <!-- SECCIÓN 6: COMPROBACIÓN DE CONOCIMIENTOS (MINI-QUIZ CORREGIDO) -->
+        <div class="seccion-card">
+            <h2><span>🧠</span> Evaluación Diagnóstica (Mini-Quiz)</h2>
+            <p>Pon a prueba los conceptos básicos aprendidos haciendo clic en la respuesta correcta:</p>
+
+            <!-- Pregunta 1 -->
+            <div class="quiz-bloque">
+                <div class="quiz-pregunta">1. ¿Qué es fundamentalmente un programa informático?</div>
+                <div class="opciones-lista">
+                    <button class="btn-opcion" onclick="evaluarRespuesta(this, false, 'p1', '❌ ¡No! Esa es la definición de un componente de hardware.')">A) Un componente físico dentro de los circuitos de una computadora.</button>
+                    <button class="btn-opcion" onclick="evaluarRespuesta(this, true, 'p1', '🎉 ¡Correcto! Es una secuencia lógica y ordenada de instrucciones estructuradas para resolver un problema.')">B) Un conjunto ordenado de instrucciones lógicas destinadas a ejecutar una tarea.</button>
+                    <button class="btn-opcion" onclick="evaluarRespuesta(this, false, 'p1', '❌ ¡Incorrecto! Un programa no es un cableado, es software lógico.')">C) Una conexión de cables eléctricos en la tarjeta madre.</button>
+                </div>
+                <div class="feedback-quiz" id="p1-feedback"></div>
+            </div>
+
+            <!-- Pregunta 2 -->
+            <div class="quiz-bloque">
+                <div class="quiz-pregunta">2. ¿Qué tipo de lenguaje es más fácil de entender para los seres humanos porque usa palabras parecidas al inglés?</div>
+                <div class="opciones-lista">
+                    <button class="btn-opcion" onclick="evaluarRespuesta(this, false, 'p2', '❌ ¡Incorrecto! El lenguaje máquina son solo ceros (0) y unos (1), extremadamente difícil para los humanos.')">A) Lenguaje Máquina</button>
+                    <button class="btn-opcion" onclick="evaluarRespuesta(this, true, 'p2', '🎉 ¡Excelente! Los lenguajes de alto nivel como C++ o Python usan términos legibles para nosotros.')">B) Lenguaje de Alto Nivel</button>
+                    <button class="btn-opcion" onclick="evaluarRespuesta(this, false, 'p2', '❌ ¡Cerca, pero no! Aunque usa abreviaturas, el bajo nivel sigue estando muy lejos del lenguaje humano común.')">C) Lenguaje de Bajo Nivel</button>
+                </div>
+                <div class="feedback-quiz" id="p2-feedback"></div>
+            </div>
+        </div>
+
+        <!-- BOTÓN REGRESAR -->
+        <div class="btn-contenedor">
+            <a class="btn" href="Conocimientos.html#contenidos">⬅ Volver al Panel de Contenidos</a>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS INTERACTIVOS ORIGINALES RESTAURADOS AL 100% -->
+    <script>
+        // Lógica de tarjetas Flip: Con un clic añaden/quitan la clase volteada y se quedan fijas
+        function voltearTarjeta(elemento) {
+            elemento.classList.toggle('volteada');
+        }
+
+        // Control de pestañas de niveles de lenguaje
+        function cambiarNivel(indice) {
+            const tabs = document.querySelectorAll('.tab-nivel');
+            const paneles = document.querySelectorAll('.panel-contenido-nivel');
+            
+            tabs.forEach(tab => tab.classList.remove('activo'));
+            paneles.forEach(panel => panel.classList.remove('activo'));
+            
+            tabs[indice].classList.add('activo');
+            paneles[indice].classList.add('activo');
+        }
+
+        // Simulación original de conversión de código humano a máquina
+        let alternarCodigo = true;
+        function simularCompiladoOriginal() {
+            const consola = document.getElementById('consolaInteractiva');
+            if(alternarCodigo) {
+                consola.innerHTML = "01000011 01001111 01010101 01010100 00100000 00111100 00111100 00100000 00100010 01001000 01101111 01101100 01100001 00100000 01001101 01110101 01101110 01100100 01101111 00100010 00111011";
+                consola.style.color = "#f92672";
+            } else {
+                consola.innerHTML = 'cout << "Hola Mundo";';
+                consola.style.color = "#fff";
+            }
+            alternarCodigo = !alternarCodigo;
+        }
+
+        // Lógica de la barra de progreso del Checklist
+        function actualizarProgreso() {
+            const checkboxes = document.querySelectorAll('.chk-paso');
+            const total = checkboxes.length;
+            let marcados = 0;
+
+            checkboxes.forEach(chk => {
+                if(chk.checked) marcados++;
+            });
+
+            const porcentaje = (marcados / total) * 100;
+            document.getElementById('miBarra').style.width = porcentaje + '%';
+        }
+
+        // Lógica interactiva del Mini-Quiz
+        function evaluarRespuesta(botonSeleccionado, esCorrecto, idPregunta, mensajeFeedback) {
+            const contenedorOpciones = botonSeleccionado.parentElement;
+            const botones = contenedorOpciones.querySelectorAll('.btn-opcion');
+            const feedbackDiv = document.getElementById(idPregunta + '-feedback');
+
+            botones.forEach(btn => {
+                btn.classList.remove('opcion-correcta', 'opcion-incorrecta');
+                btn.disabled = true;
+            });
+
+            if(esCorrecto) {
+                botonSeleccionado.classList.add('opcion-correcta');
+                feedbackDiv.innerHTML = mensajeFeedback;
+                feedbackDiv.style.color = "#155724";
+            } else {
+                botonSeleccionado.classList.add('opcion-incorrecta');
+                feedbackDiv.innerHTML = mensajeFeedback;
+                feedbackDiv.style.color = "#721c24";
+                
+                setTimeout(() => {
+                    botones.forEach(btn => btn.disabled = false);
+                }, 1500);
+            }
+        }
+    </script>
+
+</body>
+</html>

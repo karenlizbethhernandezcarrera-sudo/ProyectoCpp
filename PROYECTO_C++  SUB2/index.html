@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es"> 
+
+<head>
+    <meta charset="UTF-8">
+
+    <!--Hace que la página de adapte al tamaño de la pantalla-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!--NOMBRE DE LA PESTAÑA-->
+    <title>PROYECTO INTEGRAL_SUB2</title>
+
+    <style>
+
+        .inicio-contenidos{
+            display:block;
+        }
+
+        /* 2. ------------- DISEÑO DE LA PAGINA WEB ----------------*/
+        body {
+            margin: 0; /* Elimina márgenes prederterminados */
+            padding: 0; /*Elimina espacios internos*/
+            box-sizing: border-box;
+            background-color: #f4f3ef; /*Color de fondo*/
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #232323;
+            min-height: 100vh; /*Altura mínima*/
+
+            /* Centra el contenido*/
+            display: block;
+            overflow-x: hidden; /*Evita desplazamiento horizontal*/
+        }
+
+        /*PORTADA*/
+        .portada{
+            width:100%;
+            height:100vh;
+            position:relative;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            overflow:hidden;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fondo-portada{
+             position:absolute;
+             width:100%;
+             height:100%;
+             background-image:url("Imagenes/FondoPortada3.jpg");
+             background-size:cover;
+             background-position:center;
+             filter:brightness(40%);
+        }
+
+        .contenido-portada{
+            position:relative;
+            z-index:2;
+            width:90%;
+            max-width:1200px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:50px;
+
+        }
+
+        .texto-portada{
+            flex:1; 
+            color: #f5f1e8;
+        }
+
+        .texto-portada h1{
+            font-size:7rem;
+            font-weight:800;
+            letter-spacing:8px;
+            margin-bottom:20px;
+            text-shadow: 0 0 30px rgba(255,255,255,.15);
+
+        }
+
+        .texto-portada p{
+            max-width:550px;
+            font-size:1.3rem;
+            line-height:1.8;
+            letter-spacing:4px;
+            text-transform:uppercase;
+            color:rgba(255,255,255,.85);
+        }
+        
+        .contenido-portada p{
+            font-size:1.2rem;
+            letter-spacing:3px;
+        }
+            
+        .contenido-portada{
+            position:relative;
+            z-index:2;
+            width:90%;
+            max-width:1200px;
+            display:flex;
+            align-items:center;
+            justify-content:flex-start;
+        }
+
+        .texto-portada{
+            max-width:600px;   
+            color:#f5f1e8;
+        }
+
+        .texto-portada h1{
+            font-size:7rem;
+            font-weight:800;
+            letter-spacing:8px;
+            margin-bottom:20px;
+        }
+
+        .texto-portada p{
+            font-size:1.4rem;
+            letter-spacing:4px;
+            line-height:1.8;
+            max-width:550px;
+        }
+
+        
+        .btn-iniciar{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+
+            margin-top:35px;
+            padding:18px 60px;
+
+            color:white;
+            text-decoration:none;
+            
+            border:2px solid rgba(255,255,255,0.4);
+            border-radius: 50px;
+
+            background:transparent;
+
+            font-size:1rem;
+            font-weight:600;
+            letter-spacing:3px;
+            text-transform:uppercase;
+
+            transition:.3s;
+        }
+        
+        .btn-iniciar:hover{
+            background:white;
+            color: #001b44;
+            transform:translateY(-3px);
+        }
+
+        /* 3. CONTENEDOR PRINCIPAL */
+        .container {
+            opacity: 0;
+            width: 100%; /*Ancho*/
+            display: none;
+            max-width: 1200px; /*Ancho máximo (pixeles)*/
+            padding: 40px 20px; /*Espacio interno*/
+            flex-direction: column; /*Organiza los elementos en una columna*/
+            align-items: center; /*Centra los elementos horizontalmente*/
+            min-height: 80vh; /*Altura mínima*/
+            position: relative;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 3. TITULO PRINCIPAL */ 
+        h1 {
+            font-size: 3rem;
+            font-weight: 300; /*Grosor de letra*/
+            text-transform: uppercase; /*Convierte el texto a mayúsculas*/
+            text-align: center;
+            letter-spacing: 6px; /*Espacio entre letras*/
+            margin-bottom: 30px; /*Espacio entre el título y el contenido*/
+        }
+
+        /* 4.---------- BARRA DE PESTAÑAS ---------- */
+        .barra-pestanas {
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            background: #f4f3ef;
+            background: rgba(244, 243, 239, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            flex-wrap: wrap;
+        }
+
+        .nav-pestanas {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+        }
+
+        .nav-derecha {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        /* ESTILO DE CADA PESTAÑA */
+        .pestana {
+            text-decoration: none; /*Quita el subrayado*/
+            color: #555555; /*Color del texto*/
+            font-size: 14px; /*Tamaño de letra*/
+            font-weight: 600; /*Grosor*/
+            text-transform: uppercase; /*Mayúsculas*/
+            letter-spacing: 2px; /*Espacio entre letras*/
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .pestana::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #232323;
+            transition: width 0.3s ease;
+        }
+
+        .pestana:hover::after {
+            width: 100%;
+        }
+
+        /* EFECTO AL PASAR EL MOUSE */
+        .pestana:hover { 
+            color: #000000;
+            transform: translateY(-2px);
+        }
+
+        .seccion-encabezado { /*estilo del encabezado*/
+            text-align: center;
+        }
+
+        .titulo-elegante {
+            font-size: 3rem; /*Tamaño de fuente*/
+            letter-spacing: 6px; /*Espacio interlineado*/
+            font-weight: 300;
+            opacity: 0;
+            animation: aparicionSuave 1.5s forwards;
+        }
+
+        .linea-decorativa {
+            width: 60px; 
+            height: 1px;
+            background-color: #a19f9d;
+            margin: 15px auto;
+        }
+
+        @keyframes aparicionSuave { /*Definición de la animación*/
+            from {
+                opacity: 0; /*controla la opacidad*/
+                transform: translateY(20px); /*mueve el elemento 20px hacia abajo*/
+            }
+
+            to { /*Estilo final*/
+                opacity: 1;
+                transform: translateY(0); /*mueve el elemento 0px hacia abajo*/
+            }
+        }
+
+    </style>
+
+    <!-- CONTENIDO TARJETAS -->
+     <style>
+     /*CSS para la cuadrícula de contenido*/
+     .grid-contenido { /*Estilo de la cuadrícula de contenido*/
+        display: grid; /*Utiliza Grid para el diseño*/
+        grid-template-columns: repeat(3, 1fr); /*Tres columnas de igual tamaño*/
+        gap: 20px; /*Espacio entre las tarjetas*/
+        width: 100%;
+        max-width: 1200px;
+        margin: 40px auto 0 auto;
+        padding: 20px;
+    }
+
+
+    /*Tarjetas de contenido*/
+    .tarjeta-tema { /*Estilo de cada tarjeta de tema*/
+        background-color: #ffffff;
+        border-radius: 16px; /*Bordes redondeados*/
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03); /*Sombra suave*/
+        padding: 20px;
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.3s ease;
+        will-change: transform;
+        cursor: pointer;
+
+        transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+                    box-shadow 0.4s ease,
+                    background-color 0.3s ease;
+    }
+
+    .tarjeta-tema:active {
+        transform: scale(0.97);
+    }
+
+    .tarjeta-tema:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+        background: #fbfbfb;
+    }
+    
+    /*Tarjetas de introducción*/
+    .tarjeta_introd { 
+        grid-column: 1/4; /*Ocupa todas las columnas*/
+        border-left: 4px solid #a19f9d; /*Borde izquierdo*/
+    }
+    
+         /*-------Titulo-------*/
+         .icono-tarjeta {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .tarjeta-tema:hover .icono-tarjeta {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .tarjeta-tema h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .tarjeta-tema p {
+            line-height: 1.6;
+            color: #666666;
+            text-align: justify;
+        }
+        
+        /*Encabezado de la tarjeta*/
+        .encabezado-tarjeta{
+            display: flex; /*Hace que los elementos se ponga a un lado del otro*/
+            align-items: center; /*centra verticalmente el icono con el texto*/
+            gap: 15px; /*Controla el espacio entre entre el icono y el texto*/
+            margin-bottom: 15px; /*Espacio entre el encabezado y el contenido*/
+        }
+        
+        .icono-tarjeta{
+            font-size: 3rem;
+        }
+        
+        .encabezado-tarjeta h3 {
+            margin: 0;
+            text-align: left;
+        }
+
+        /*------- INICIO DE CONTENIDOS -------*/
+        .inicio-contenidos{
+            text-align: left;
+            margin-top: 60px; /*Espacio entre el encabezado y el contenido*/
+            margin-bottom: 40px; /*Espacio entre el título y el contenido*/
+        }
+
+        /*Parte de titulo de "inicio de contenidos"*/
+        .inicio-contenidos h2 { 
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        /*Espacio entre Titulo y texto*/
+        .linea-contenidos {
+            width: 80px;
+            height: 1px;
+            background-color: #a19f9d;
+            margin: 15px auto;
+        }
+
+        /*Texto abajo del titulo*/
+        .inicio-contenidos p {
+            color: #666666;
+            font-size: 0.95rem;
+        }
+
+        /*Imagen DE la tarjeta uno*/
+        .tema:hover{
+            transform:translateY(-5px);
+        }
+
+        /*Parte de footer con proyecto integral*/
+        footer{    
+            text-align:center;
+            padding:20px;
+            margin-top:50px;
+            color:#666;
+        }
+
+        .inicio-contenidos
+        .contenedor-temas{
+            display:block;
+        }
+
+        /*CONTENEDOR DE TEMAS*/
+        .contenedor-temas{    
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:25px;
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .contenedor-temas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .contenedor-temas {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tema-card{
+            background:white;
+            padding:30px;
+            border-radius:20px;
+            text-decoration:none;
+            color:#232323;
+            box-shadow:0 5px 20px rgba(0,0,0,.08);     
+            transition:.3s;
+            text-align:center;
+        }
+
+        .tema-card:hover{
+            transform:translateY(-8px);
+            box-shadow:0 15px 30px rgba(0,0,0,.15);
+        }
+
+        .tema-card span{
+            font-size:3rem;
+        }
+
+        .tema-card h3{
+            margin-top:15px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+
+        /*INTEGRANTES*/
+        .seccion-integrantes{
+            width:100%;
+            margin-top:80px;
+            text-align:center;
+        }
+
+
+        .contenedor-integrantes{
+            display:flex;
+            justify-content:center;
+            gap:30px;
+            flex-wrap:wrap;
+            margin-top:40px;
+        }
+
+        .integrantes{
+            background:white;
+            width:220px;
+            padding:25px;
+            border-radius:20px;
+            box-shadow:0 5px 20px rgba(0,0,0,.08);
+            transition:.3s;
+        }
+
+        .integrantes:hover{
+            transform:translateY(-6px);
+        }
+
+
+        .avatar{
+            width:100px;
+            height:100px;
+            margin:auto;
+            border-radius:50%;
+            background:#e8e8e8;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-size:3rem;
+            color:#777;
+        }
+
+        .integrantes h3{
+            margin-top:15px;
+            font-weight:500;
+            letter-spacing:1px;
+            font-size:14px;
+            line-height:1.5;
+        }
+
+        /* ===== ESTILOS PARA BUSCADOR Y MODAL ===== */
+        .buscador-container {
+            display: none;
+        }
+
+        #buscador {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            width: 220px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        #buscador:focus {
+            outline: none;
+            border-color: #232323;
+            box-shadow: 0 0 0 3px rgba(35, 35, 35, 0.1);
+            width: 260px;
+        }
+
+        .filtros-buscador {
+            display: none;
+        }
+
+        .btn-filtro {
+            display: none;
+        }
+
+        .tarjeta-tema.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        .tarjeta-tema {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tarjeta-tema::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+            z-index: 1;
+        }
+
+        .tarjeta-tema:hover::before {
+            left: 100%;
+        }
+
+        .sin-resultados {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .buscador-container {
+                position: relative;
+                right: 0;
+                width: 100%;
+                justify-content: center;
+                padding: 10px;
+            }
+
+            #buscador {
+                width: 90%;
+            }
+
+            .barra-pestanas {
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 15px;
+            }
+
+            .nav-pestanas {
+                width: 100%;
+                justify-content: center;
+                gap: 20px;
+            }
+
+            .nav-derecha {
+                width: 100%;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            #buscador {
+                width: 100%;
+                max-width: 280px;
+            }
+
+            .filtros-buscador {
+                gap: 5px;
+            }
+
+            .btn-filtro {
+                padding: 6px 12px;
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pestana {
+                font-size: 12px;
+                gap: 15px;
+            }
+
+            .nav-pestanas {
+                gap: 15px;
+            }
+
+            #buscador {
+                width: 100%;
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+
+            .btn-filtro {
+                padding: 5px 10px;
+                font-size: 9px;
+            }
+
+            .filtros-buscador {
+                gap: 4px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+    
+    <!--PORTADA-->
+    <section class="portada">
+
+        <div class="fondo-portada"></div>
+            
+        <div class="contenido-portada">
+            
+            <div class="texto-portada">
+                    <h1>CODEX</h1>
+                
+                    <p>
+                        Conoce, interactúa y aprende los fundamentos
+                        esenciales del desarrollo en C++.
+                    </p>
+                
+                    <a href="# " class="btn-iniciar">
+                        Comenzar →
+                    </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+
+        <!--  BARRAS DE NAVEGACIÓN -->
+        <nav class="barra-pestanas">
+            <div class="nav-pestanas">
+                <a href="#inicio" class="pestana">Inicio</a>
+                <a href="#contenidos" class="pestana">Contenidos</a>
+                <a href="#integrantes" class="pestana">Integrantes</a>
+            </div>
+            
+            <div class="nav-derecha">
+                <input type="text" id="buscador" placeholder="🔍 Buscar..." />
+            </div>
+        </nav>
+
+        <!-- ENCABEZADO -->
+        <header class="seccion-encabezado">
+
+            <h1 class="titulo-elegante">
+                GUÍA DE CONOCIMIENTOS DE C++
+            </h1>
+
+            <!-- Línea decorativa del título -->
+            <div class="linea-decorativa"></div>
+
+        </header>
+            
+            <!--TARJETA DE INTRODUCCION-->
+            <main class="grid-contenido" id="inicio">
+                
+                <div class="tarjeta-tema tarjeta_introd">
+                    
+                    <div class="encabezado-tarjeta">
+                        <span class="icono-tarjeta">📚</span>
+                        <h3> Introducción a la programación en C++ </h3>
+                    </div>
+                    
+                    <p>
+                        Este proyecto integral reúne los conocimientos adquiridos durante el semestre 
+                        en el área de programación, resultado del esfuerzo, la práctica constante y el 
+                        aprendizaje desarrollado a lo largo de la jornada de desempeño. En él se abordan 
+                        diversos temas relacionados con el lenguaje C++, desde los conceptos básicos de 
+                        la programación hasta contenidos más avanzados, permitiendo comprender cómo se 
+                        crean y estructuran los programas. A través de este proceso se fortalecieron 
+                        habilidades como el razonamiento lógico, el análisis y la resolución de problemas.
+                        <br>
+                        El lenguaje utilizado fue C++, una herramienta que permitió iniciar con programas
+                        sencillos y avanzar progresivamente hacia proyectos más complejos. Gracias al 
+                        estudio de este lenguaje se conocieron sus aplicaciones en el desarrollo de 
+                        software, videojuegos, aplicaciones y páginas web, además de comprender su 
+                        importancia en el ámbito tecnológico actual. Finalmente, este proyecto refleja 
+                        los conocimientos adquiridos durante el semestre y el interés por continuar 
+                        aprendiendo y desarrollando nuevas habilidades en programación.
+                    </p>                
+                </div>
+            </main>
+        
+        <!-- CONTENIDOS -->
+         <section class="inicio-contenidos" id="contenidos">
+            <h2>
+                INICIO DE CONTENIDOS
+            </h2>
+            
+            <div class="linea-contenidos"></div>
+            <p>
+                Selecciona un tema para explorar su contenido.
+            </p>
+        </section>
+
+        <!--TARJETAS--> 
+        <div class="contenedor-temas">
+
+            <!-- Tarjeta 1 -->
+            <a href="introducción.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">💻</span>
+                <h3>1. Introducción a la Programación </h3>
+                <p>
+                    Aprende los fundamentos de la programación y cómo se comunica una computadora.
+                </p>
+            </a>
+
+
+            <!-- Tarjeta 2 -->
+            <a href="IDE.html" class="tarjeta-tema" >
+                <span class="icono-tarjeta">🛠️</span>
+                <h3>2. Entorno de Desarrollo (IDE) </h3>
+                <p>Conoce las herramientas que facilitan la creación, edición, compilación y ejecución 
+                    de programas en C++.
+                </p>
+            </a>
+
+            <!-- Tarjeta 3 -->
+            <a href="AlgebraBooleana.html" class="tarjeta-tema" >
+                <span class="icono-tarjeta">🧠</span>
+                <h3>3. Álgebra Booleana</h3>
+                <p>
+                    Aprende los principios de la lógica booleana y su aplicación en la toma de decisiones 
+                    dentro de los programas.
+                </p>
+            </a>
+
+            <!-- Tarjeta 4 -->
+            <a href="ProgramaEnC++.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">📄</span>
+                <h3>4. Elementos básicos de C++</h3>
+                <p> Identifica la estructura general de un programa en C++ y los componentes necesarios para
+                    su funcionamiento.
+                </p>
+            </a>
+
+
+            <!-- Tarjeta 5 -->
+            <a href="Variables.html" class="tarjeta-tema" >
+                <span class="icono-tarjeta">📦</span>
+                <h3>5. Variables y Tipos de Datos</h3>
+                <p>
+                    Descubre los tipos de datos y cómo utilizarlos paara almacenarimformacion en tus programas.
+                </p>
+            </a>
+
+
+            <!-- Tarjeta 6 -->
+            <a href="EntradaYSalidaDeDatos.html" class="tarjeta-tema" >
+                <span class="icono-tarjeta">⌨️</span>
+                <h3>6. Entrada y Salida de Datos</h3>
+                <p>
+                    Aprende a recibir información del usuario y mostrar resultados mediante las instrucciones
+                    cin y cout.
+                </p>
+            </a>
+
+            <!-- Tarjeta 7 -->
+            <a href="Operadores.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">➕</span>
+                <h3>7. Operadores en C++</h3>
+                <p>
+                    Aprende a realizar operaciones matemáticas, comparaciones y evaluaciones lógicas mediante 
+                    operadores en C++.
+                </p>
+            </a>
+
+            <!-- Tarjeta 8 -->
+            <a href="Sentencias.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">🔀</span>
+                <h3>8. Estructuras de Control</h3>
+                <p> 
+                    Aprende a controlar el flujo de ejecución de un programa mediante decisiones y repeticiones.
+                </p>
+            </a>
+
+            <!-- Tarjeta 10 -->
+            <a href="EstructuraSwitch.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">🎛️</span>
+                <h3>Estructura Switch</h3>
+                <p>
+                    Aprende a seleccionar entre múltiples opciones utilizando la estructura switch en C++.
+                </p>
+            </a>
+
+            <!-- Tarjeta 9 -->
+            <a href="Aplicación.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">🗂️</span>
+                <h3>Funcionalidad de DEV-C++</h3>
+                <p>Conocerás la aplicación DEV-C++ que tiene varias funciones y una de ellas es correr los programas
+                 realizados de C++</p>
+            </a>
+
+            <!-- Tarjeta 10 -->
+            <a href="ErroresYSolución.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">⚠️</span>
+                <h3> Errores y soluciones al compilar un programa</h3>
+                <p>Explora los errores que son causados al elaborar un programa y cómo resolverlo.</p>
+            </a>
+
+            <!-- Tarjeta 11-->
+            <a href="Arrays.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">📚</span>
+                <h3> Arreglos y Vectores</h3>
+                <p>
+                    Almacena y organiza múltiples datos utilizando arreglos y vectores en C++.
+                </p>
+            </a>
+
+            <!-- Tarjeta 12 -->
+            <a href="Matrices.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">🔢</span>
+                <h3>Matrices </h3>
+                <p> Organiza datos en filas y columnas utilizando matrices bidimensionales en C++.</p>
+            </a>
+
+            <!-- Tarjeta 13 -->
+            <a href="EstructuraStruck.html" class="tarjeta-tema">
+                <span class="icono-tarjeta">🏗️ </span>
+                <h3> Estructura Struct</h3>
+                <p>Aprende a agrupar diferentes tipos de datos en una sola estructura mediante struct.</p>
+            </a>
+
+        </div>
+
+            <!--SECCIÓN DE INTEGRANTES-->
+            <section id="integrantes" class="seccion-integrantes">
+
+                <h2>INTEGRANTES</h2>
+
+                <div class="linea-contenidos"></div>
+
+                <div class="contenedor-integrantes">
+
+                    <!--INTREGANTE UNO-->
+                    <div class="integrantes">
+
+                        <div class="avatar">
+                            <svg width="60" height="60" viewBox="0 0 24 24">
+                                <path fill="#a19f9d"
+                                d="M12 12a5 5 0 1 0-5-5a5 5 0 0 0 5 5m0 2c-3.3 0-10 1.7-10 5v1h20v-1c0-3.3-6.7-5-10-5"/>
+                            </svg>
+                        </div>
+
+                        <h3>Karen Lizbeth Hernandez Carrera</h3>
+                    </div>
+
+                    <!--INTEGRANTE DOS-->
+                    <div class="integrantes">
+
+                        <div class="avatar">
+                            <svg width="60" height="60" viewBox="0 0 24 24">
+                                <path fill="#a19f9d"
+                                d="M12 12a5 5 0 1 0-5-5a5 5 0 0 0 5 5m0 2c-3.3 0-10 1.7-10 5v1h20v-1c0-3.3-6.7-5-10-5"/>
+                            </svg>
+                        </div>
+
+                        <h3>Ximena Jaqueline Hernandez Gonzalez</h3>
+                    </div>
+
+                    <!--INTEGRANTE TRES-->
+                    <div class="integrantes">
+
+                        <div class="avatar">
+                            <svg width="60" height="60" viewBox="0 0 24 24">
+                                <path fill="#a19f9d"
+                                d="M12 12a5 5 0 1 0-5-5a5 5 0 0 0 5 5m0 2c-3.3 0-10 1.7-10 5v1h20v-1c0-3.3-6.7-5-10-5"/>
+                            </svg>
+                        </div>
+
+                        <h3>Alan Tovar</h3>
+                    </div>
+
+                    <!--INTEGRANTE CUATRO-->
+                    <div class="integrantes">
+
+                        <div class="avatar">
+                            <svg width="60" height="60" viewBox="0 0 24 24">
+                                <path fill="#a19f9d"
+                                d="M12 12a5 5 0 1 0-5-5a5 5 0 0 0 5 5m0 2c-3.3 0-10 1.7-10 5v1h20v-1c0-3.3-6.7-5-10-5"/>
+                            </svg>
+                        </div>
+
+                        <h3>Jorge Haziel Hernandez Zaragoza</h3>
+                    </div>
+
+                    <!--INTEGRANTE CINCO-->
+                    <div class="integrantes">
+
+                        <div class="avatar">
+                            <svg width="60" height="60" viewBox="0 0 24 24">
+                                <path fill="#a19f9d"
+                                d="M12 12a5 5 0 1 0-5-5a5 5 0 0 0 5 5m0 2c-3.3 0-10 1.7-10 5v1h20v-1c0-3.3-6.7-5-10-5"/>
+                            </svg>
+                        </div>
+
+                        <h3>Ian Yael Covarrubias Carrasco</h3>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+        <script>
+
+            document.querySelector(".btn-iniciar").addEventListener("click", function(e){  
+
+                e.preventDefault();
+
+                document.querySelector(".portada").style.display = "none";
+
+                const container = document.querySelector(".container");
+                container.style.display = "flex";
+                container.classList.add("show");
+
+                window.scrollTo(0,0);
+            });
+
+
+        // Función de búsqueda mejorada
+        function buscarTemas() {
+            const buscador = document.getElementById('buscador').value.toLowerCase();
+            const contenedor = document.querySelector('.contenedor-temas');
+            const tarjetas = document.querySelectorAll('.contenedor-temas > .tarjeta-tema');
+            let coincidencias = 0;
+
+            tarjetas.forEach(tarjeta => {
+                const nombre = tarjeta.querySelector("h3").textContent.toLowerCase();
+                const texto = tarjeta.textContent.toLowerCase();
+
+                if (nombre.includes(buscador) || texto.includes(buscador) || buscador === '') {
+                    tarjeta.classList.remove('hidden');
+                    tarjeta.style.animation = 'popIn 0.3s ease forwards';
+                    coincidencias++;
+                } else {
+                    tarjeta.classList.add('hidden');
+                    tarjeta.style.animation = 'none';
+                }
+            });
+
+            // Mostrar mensaje si no hay resultados
+            let mensajeExistente = contenedor.querySelector('.sin-resultados');
+            if (mensajeExistente) {
+                mensajeExistente.remove();
+            }
+
+            if (coincidencias === 0 && buscador !== '') {
+                const mensajeNoResultados = document.createElement('div');
+                mensajeNoResultados.className = 'sin-resultados';
+                mensajeNoResultados.innerHTML = '<h3>😔 No se encontraron resultados</h3><p>Intenta con otro término de búsqueda</p>';
+                contenedor.appendChild(mensajeNoResultados);
+            }
+        }
+
+        // Agregar listeners al buscador con debounce
+        let buscadorTimeout;
+        const buscadorInput = document.getElementById('buscador');
+        
+        if (buscadorInput) {
+            buscadorInput.addEventListener('input', function() {
+                clearTimeout(buscadorTimeout);
+                buscadorTimeout = setTimeout(buscarTemas, 100);
+            });
+
+            buscadorInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    buscarTemas();
+                }
+            });
+
+            // Focus animado
+            buscadorInput.addEventListener('focus', function() {
+                this.style.backgroundColor = '#fafafa';
+            });
+
+            buscadorInput.addEventListener('blur', function() {
+                this.style.backgroundColor = 'white';
+            });
+        }
+
+
+        // Navegación suave por pestañas con animación
+        document.querySelectorAll('.pestana').forEach(pestana => {
+            pestana.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('href');
+                if (target) {
+                    // Animar el click
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 100);
+
+                    document.querySelector(target).scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // Efecto hover mejorado
+            pestana.addEventListener('mouseenter', function() {
+                this.style.color = '#000000';
+            });
+
+            pestana.addEventListener('mouseleave', function() {
+                this.style.color = '#555555';
+            });
+        });
+
+        // Detección de scroll para resaltar pestaña activa
+        window.addEventListener('scroll', function() {
+            const pestanas = document.querySelectorAll('.pestana');
+            const sections = ['#inicio', '#contenidos', '#integrantes'];
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionElement = document.querySelector(section);
+                if (sectionElement) {
+                    const sectionTop = sectionElement.offsetTop;
+                    if (pageYOffset >= sectionTop - 200) {
+                        current = section;
+                    }
+                }
+            });
+
+            pestanas.forEach(pestana => {
+                if (pestana.getAttribute('href') === current) {
+                    pestana.style.color = '#232323';
+                    pestana.style.fontWeight = '700';
+                } else {
+                    pestana.style.color = '#555555';
+                    pestana.style.fontWeight = '600';
+                }
+            });
+        });
+
+        // Animación al cargar la página
+        window.addEventListener('load', function() {
+            if (window.location.hash === "#contenidos") {
+                const portada = document.querySelector(".portada");    
+                const container = document.querySelector(".container");
+
+                portada.style.display = "none";
+                container.style.display = "flex";        
+                container.classList.add("show");
+            }
+
+            // Agregar efectos de aparición a los integrantes
+            document.querySelectorAll('.integrantes').forEach((integrante, index) => {
+                integrante.style.animation = `popIn 0.5s ease forwards`;
+                integrante.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Efecto de hover mejorado para tarjetas
+        document.querySelectorAll('.tarjeta-tema').forEach(tarjeta => {
+            if (!tarjeta.classList.contains('tarjeta_introd')) {
+                tarjeta.addEventListener('mouseenter', function() {
+                    this.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.12)';
+                });
+
+                tarjeta.addEventListener('mouseleave', function() {
+                    this.style.boxShadow = '0 4px 20px rgba(0,0,0,0.03)';
+                });
+            }
+        });
+
+        // Agregar animación keyframes dinámicamente
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes popIn {
+                0% { opacity: 0; transform: scale(0.8); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+        </script>
+
+    <footer>
+        <p>Proyecto Integral de Programación © 2026</p>
+    </footer>
+
+</body>
+
+</html>

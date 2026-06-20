@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación IDE: Aplicaciones de Código</title>
+    <style>
+
+        .progreso{
+            width:100%;
+            height:8px;
+            background:#e5e5e7;
+            border-radius:20px;    
+            margin-top:15px;
+        }
+
+        .barra{
+            width:60%;
+            height:100%;
+            background:#8c7853;
+            border-radius:20px;
+        }
+
+        :root {
+            --bg: #f5f5f7;
+            --texto: #1d1d1f;
+            --dorado: #8c7853;
+            --dorado-oscuro: #736140;
+            --card-bg: #ffffff;
+            --linea: #e5e5e7;
+            --azul-dev: #0056b3;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--texto); padding: 30px 20px; line-height: 1.5; }
+
+        .contenedor { max-width: 1100px; margin: 0 auto; position: relative; }
+
+        header { text-align: center; margin-bottom: 35px; }
+        header h1 { font-size: 2.4rem; font-weight: 300; letter-spacing: 2px; text-transform: uppercase; }
+        header p { color: #666; margin-top: 6px; }
+
+        /* Botón de Regresar al Inicio Interno */
+        .btn-regresar {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: var(--texto);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            width: fit-content;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn-regresar:hover {
+            background: var(--dorado);
+            transform: translateX(-3px);
+        }
+
+        /* --- PANTALLA 1: HUB DE INICIO --- */
+        .hub-inicio { display: block; animation: fadeIn 0.4s ease; }
+        
+        .hero-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .grid-apps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .tarjeta-hub {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 25px;
+            border: 1px solid var(--linea);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tarjeta-hub:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(140, 120, 83, 0.15);
+            border-color: var(--dorado);
+        }
+
+        .badge-categoria {
+            background: #f0ebdf;
+            color: var(--dorado-oscuro);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            width: fit-content;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .tarjeta-hub h3 { font-size: 1.3rem; margin-bottom: 8px; font-weight: 600; }
+        .tarjeta-hub p { color: #555; font-size: 0.95rem; margin-bottom: 15px; }
+        
+        .btn-explorar {
+            background: none;
+            border: 1px solid var(--dorado);
+            color: var(--dorado-oscuro);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .tarjeta-hub:hover .btn-explorar {
+            background: var(--dorado);
+            color: white;
+        }
+
+        /* --- PANTALLAS DE CONTENIDO DETALLADO --- */
+        .seccion-contenido { 
+            display: none; 
+            animation: fadeIn 0.4s ease;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .panel-detalle {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 35px;
+            border: 1px solid var(--linea);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .encabezado-detalle {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 20px;
+            border-bottom: 1px solid var(--linea);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .encabezado-detalle h2 { font-size: 1.8rem; font-weight: 400; color: var(--texto); }
+        .img-mini { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; }
+
+        /* Componentes del IDE */
+        .bloques-ide {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        .bloque-componente {
+            background: #fafafa;
+            border: 1px solid var(--linea);
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .bloque-componente strong { display: block; color: var(--dorado-oscuro); margin-bottom: 6px; font-size: 1.05rem; }
+        .bloque-componente p { font-size: 0.85rem; color: #555; }
+
+        /* Simulador Interactivo de Botones de Compilación */
+        .consola-simulada {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            min-height: 120px;
+            white-space: pre-line;
+        }
+
+        .barra-herramientas-dev {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            background: #eef2f6;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .btn-tool {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .btn-tool:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-tool.compilar { color: #2563eb; }
+        .btn-tool.ejecutar { color: #16a34a; }
+
+        /* Animaciones */
+        @keyframes fadeIn { 
+            from { 
+                opacity: 0; 
+                transform: translateY(10px); 
+            } 
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            } 
+        }
+
+        .stats{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:15px;
+            margin-bottom:30px;
+        }
+
+        .stat{
+            background:white;
+            padding:20px;
+            border-radius:12px;
+            text-align:center;
+            border:1px solid #e5e5e7;
+            box-shadow:0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .stat h3{
+            color:#8c7853;
+            font-size:2rem;
+            margin-bottom:5px;
+        }
+
+        .stat p{
+            color:#666;
+            font-size:0.9rem;
+        }
+
+        .dato-curioso{
+            margin-top:20px;
+            background:#fdfbf6;
+            border-left:4px solid #8c7853;
+            padding:15px;
+            border-radius:8px;
+        }
+
+        footer{
+            margin-top:40px;
+            text-align:center;
+            color:#777;
+            font-size:0.9rem;
+        }
+
+        .btn-regresar{
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            color: #212529;
+            border: 1px solid #e5e5e7;
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all .3s ease;
+        }
+
+        .btn-regresar:hover{
+            background: #8c7853;
+            color: white;
+            transform: translateX(-3px);
+        }
+
+        .btn-contenidos{
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: white;
+            color: #212529;    
+            border: 1px solid #e5e5e7;    
+            padding: 10px 18px;    
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all .3s ease;
+        }
+
+        .btn-contenidos:hover{
+            background:#8c7853;
+            color:white;
+        }
+
+
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Botón Dinámico para Volver al Inicio de Contenidos -->
+
+    <button class="btn-contenidos" 
+    onclick="window.location.href='Conocimientos.html#contenidos'">
+        ← Volver
+    </button>
+
+    <button class="btn-regresar" id="btnHome" onclick="irAlInicio()">
+        ← Regresar al Inicio
+    </button>
+
+    <!-- 1. HUB CENTRAL DE INICIO -->
+    <div id="pantalla-hub" class="hub-inicio">
+        <header>
+            <h1>Herramientas de Programación</h1>
+            <p>Explora las aplicaciones reales donde se escribe, compila y transforma el código fuente</p>
+        </header>
+
+        <div class="progreso">
+            <div class="barra"></div>
+        </div>
+
+        <!-- Imagen Decorativa Principal -->
+        <img src="https://images.unsplash.com/photo-1605379399642-870262d3d051?q=80&w=1100&auto=format&fit=crop" alt="Workspace Tech" class="hero-img">
+
+        <div class="stats">
+            <div class="stat">
+                <h3>3</h3>
+                <p>Herramientas</p>
+            </div>
+
+            <div class="stat">
+                <h3>1</h3>
+                <p>Compilador</p>
+            </div>
+
+            <div class="stat">
+                <h3>∞</h3>
+                <p>Posibilidades</p>
+            </div>
+        </div>
+
+        <div class="grid-apps">
+            <!-- Tarjeta Dev-C++ -->
+            <div class="tarjeta-hub" onclick="abrirContenido('devcpp')">
+                <div>
+                    <span class="badge-categoria">IDE Clásico</span>
+                    <h3>Dev-C++</h3>
+                    <p>
+                        La aplicación escolar por excelencia para aprender C++. Integra editor de texto y el compilador GCC en un entorno 
+                        súper ligero.
+                    </p>
+                </div>
+                <button class="btn-explorar">Explorar herramienta</button>
+            </div>
+
+            <!-- Tarjeta Editores Avanzados -->
+            <div class="tarjeta-hub" onclick="abrirContenido('editores')">
+                <div>
+                    <span class="badge-categoria">Editores Modernos</span>
+                    <h3>VS Code y Editores</h3>
+                    <p>
+                        Herramientas modulares de alta tecnología que usan los ingenieros en la industria para desarrollo web y software 
+                        avanzado.
+                    </p>
+                </div>
+                <button class="btn-explorar">Ver Alternativas</button>
+            </div>
+
+            <!-- Tarjeta El Compilador -->
+            <div class="tarjeta-hub" onclick="abrirContenido('compilador')">
+                <div>
+                    <span class="badge-categoria">El Motor Tras Bambalinas</span>
+                    <h3>¿Qué es el Compilador?</h3>
+                    <p>
+                        El traductor invisible que toma tus archivos escritos en C++ y los convierte en un archivo ejecutable binario (.exe).
+                    </p>
+                </div>
+                <button class="btn-explorar">Ver Funcionamiento</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 2. CONTENIDO DETALLADO: DEV-C++ -->
+    <div id="cont-devcpp" class="seccion-contenido">
+        <div class="panel-detalle">
+            <div class="encabezado-detalle">
+                <div>
+                    <h2>Dev-C++: Entorno de Desarrollo Integrado</h2>
+                    <p style="color:#666; margin-top:5px;">La herramienta utilizada para construir tus proyectos de algoritmos y bucles.</p>
+                </div>
+                <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=300&auto=format&fit=crop" class="img-mini" alt="Code Close up">
+            </div>
+
+            <p>
+                Un <strong>IDE (Integrated Development Environment)</strong> no es un simple bloc de notas. Se llama "Integrado" porque fusiona 
+                tres herramientas críticas en una sola ventana para que no tengas que usar comandos externos:
+            </p>
+
+            <div class="bloques-ide">
+                <div class="bloque-componente">
+                    <strong>1. El Editor de Texto</strong>
+                    <p>
+                        Identifica palabras clave (como <code>switch</code> o <code>int</code>) y las pinta de colores para evitar errores 
+                        visuales.
+                    </p>
+                </div>
+                <div class="bloque-componente">
+                    <strong>2. El Compilador</strong>
+                    <p>Revisa la sintaxis. Si falta un punto y coma, detiene todo y te avisa exactamente en qué renglón ocurrió.</p>
+                </div>
+                <div class="bloque-componente">
+                    <strong>3. Depurador (Debugger)</strong>
+                    <p>Permite ejecutar el programa línea por línea de manera lenta para observar cómo cambian los valores de tus variables.</p>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--linea); margin: 25px 0;">
+
+            <h3>🕹️ Simulador de Barra de Herramientas (Controles de Dev-C++)</h3>
+            <p style="font-size: 0.9rem; color:#666; margin-bottom: 12px;">
+                Prueba las acciones interactivas haciendo clic en los botones clásicos del menú superior de Dev-C++:
+            </p>
+
+            <div class="barra-herramientas-dev">
+                <button class="btn-tool compilar" onclick="simularDev('compilar')">⚙️ Compilar (F9)</button>
+                <button class="btn-tool ejecutar" onclick="simularDev('ejecutar')">▶️ Ejecutar (F10)</button>
+                <button class="btn-tool" onclick="simularDev('ambos')">🔄 Compilar y Ejecutar (F11)</button>
+            </div>
+
+            <div class="consola-simulada" id="consola-dev-output">
+                [Sistema Dev-C++]: Listo. Presiona un comando de la barra superior para procesar el código.
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 3. CONTENIDO DETALLADO: EDITORES MODERNOS -->
+    <div id="cont-editores" class="seccion-contenido">
+        <div class="panel-detalle">
+            <div class="encabezado-detalle">
+                <div>
+                    <h2>Editores de Texto vs IDEs Completos</h2>
+                    <p style="color:#666; margin-top:5px;">Evolución y opciones profesionales en el ecosistema de desarrollo.</p>
+                </div>
+                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=300&auto=format&fit=crop" class="img-mini" alt="Modern Tech Setup">
+            </div>
+
+            <p>
+                A medida que avances en programación, notarás que no todo el código se escribe en Dev-C++. En el desarrollo web profesional
+                (como cuando diseñas interfaces con menús interactivos), se usan herramientas modulares:
+            </p>
+            
+            <br>
+            <ul>
+                <li style="margin-left: 20px; margin-bottom: 10px;"><strong>Visual Studio Code (VS Code):</strong> 
+                    Desarrollado por Microsoft. No incluye un compilador nativo; en su lugar, le instalas extensiones o complementos
+                     dependiendo de si vas a escribir HTML, JavaScript, Python o C++.
+                </li>
+                <li style="margin-left: 20px; margin-bottom: 10px;"><strong>Notepad++:</strong> Una versión ultra ligera y rápida,
+                    ideal para abrir archivos sueltos y editar líneas de configuración veloces sin consumir memoria RAM.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+
+    <!-- 4. CONTENIDO DETALLADO: EL COMPILADOR -->
+    <div id="cont-compilador" class="seccion-contenido">
+        <div class="panel-detalle">
+            <div class="encabezado-detalle">
+                <div>
+                    <h2>¿Cómo funciona el proceso de compilación?</h2>
+                    <p style="color:#666; margin-top:5px;">
+                        El viaje que realiza tu archivo de texto hasta convertirse en una app ejecutable.
+                    </p>
+                </div>
+                <img src="https://images.unsplash.com/photo-1618401471353-b98aedd07871?q=80&w=300&auto=format&fit=crop" class="img-mini" alt="Binary Graphics">
+            </div>
+
+            <p>
+                Las computadoras son incapaces de entender palabras como <code>cout</code> o <code>main()</code> por sí mismas. 
+                Ellas solo procesan impulsos eléctricos (unos y ceros, código máquina).
+            </p>
+            
+            <br>
+            <p>Cuando presionas <strong>Compilar</strong> en tu aplicación, ocurre lo siguiente:</p>
+            <br>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+                <li><strong>Preprocesado:</strong> Se cargan los archivos de las librerías base (como las cabeceras de iostream).</li>
+                <li><strong>Traducción Semántica:</strong> El compilador transforma el orden lógico de tus bucles o condicionales a 
+                    instrucciones de ensamblador.
+                </li>
+                <li><strong>Enlazado (Linker):</strong> Reúne todos los pedazos de código de soporte técnico y empaqueta el producto 
+                    final en un archivo independiente con extensión <strong>.exe</strong> listo para correr en Windows.
+                </li>
+            </ol>
+        </div>
+    </div>
+    <div class="dato-curioso">
+        <h4>💡 Dato Curioso</h4>
+        <p>
+            El compilador GCC fue creado en 1987 y sigue siendo uno de los más utilizados del mundo.
+        </p>
+</div>
+
+</div>
+
+<script>
+    // Sistema dinámico de navegación interna (Sin recargar página)
+    function abrirContenido(idSeccion) {
+        // Ocultar el Hub de Inicio
+        document.getElementById('pantalla-hub').style.display = 'none';
+        
+        // Ocultar cualquier otra sección de detalle abierta por seguridad
+        document.querySelectorAll('.seccion-contenido').forEach(sec => {
+            sec.style.display = 'none';
+        });
+
+        // Mostrar la sección específica seleccionada
+        document.getElementById('cont-' + idSeccion).style.display = 'block';
+        
+        // Mostrar el botón de regreso al inicio en los contenidos
+        document.getElementById('btnHome').style.display = 'flex';
+    }
+
+    function irAlInicio() {
+        // Ocultar todas las secciones de contenidos detallados
+        document.querySelectorAll('.seccion-contenido').forEach(sec => {
+            sec.style.display = 'none';
+        });
+
+        // Ocultar el botón de regreso
+        document.getElementById('btnHome').style.display = 'none';
+
+        // Volver a mostrar el Hub central
+        document.getElementById('pantalla-hub').style.display = 'block';
+    }
+
+    // Lógica interactiva del simulador interno de Dev-C++
+    function simularDev(accion) {
+        const consola = document.getElementById('consola-dev-output');
+        consola.style.color = "#38bdf8";
+
+        if(accion === 'compilar') {
+            consola.innerText = "Compilando archivo 'proyecto_lizz.cpp' usando GCC...\n" +
+                               "Comprobando directivas y declaración de variables...\n" +
+                               "Errors: 0, Warnings: 0\n" +
+                               "Output file: C:\\Dev-Cpp\\proyecto_lizz.exe (Compilación Terminada con éxito).";
+        } else if (accion === 'ejecutar') {
+            consola.style.color = "#4ade80"; // Cambia a verde simulando ejecución limpia
+            consola.innerText = "Ejecutando salida de consola externa de Windows:\n" +
+                               "-----------------------------------------------\n" +
+                               "Hola Mundo de C++\n" +
+                               "-----------------------------------------------\n" +
+                               "Process exited after 0.03 seconds with return value 0.";
+        } else if (accion === 'ambos') {
+            consola.innerText = "Iniciando proceso completo (F11)...\n" +
+                               "⚙️ Compilando... Todo limpio.\n" +
+                               "▶️ Abriendo consola de comandos...\n\n" +
+                               "[Consola activa]: Ejecución completada correctamente.";
+        }
+    }
+</script>
+
+<footer>
+    <p>Codex • Guía Interactiva de Programación en C++</p>
+</footer>
+
+</body>
+</html>

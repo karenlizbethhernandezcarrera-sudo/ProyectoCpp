@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>STRUCT_VORTEX // CORE_MEMORY</title>
+    <style>
+        :root {
+            --dorado: #b5945b;
+            --negro-profundo: #050505;
+            --neon-verde: #00ff41;
+            --error: #ff003c;
+            --bg-caja: #0a0a0a;
+        }
+
+        body {
+            background-color: var(--negro-profundo);
+            color: #ccc;
+            font-family: 'Courier New', monospace;
+            padding: 40px;
+            margin: 0;
+        }
+
+        /* Botón Volver Estilizado */
+        .btn-volver {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: transparent;
+            border: 1px solid var(--dorado);
+            color: var(--dorado);
+            padding: 10px 20px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .btn-volver:hover { background: var(--dorado); color: black; }
+
+        .glitch-container { max-width: 900px; margin: 50px auto 0; }
+
+        h1 { color: var(--dorado); text-shadow: 3px 3px 0 var(--error); border-bottom: 2px solid var(--error); display: inline-block; }
+
+        .terminal {
+            background: var(--bg-caja);
+            border: 1px solid #222;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 0 15px rgba(181, 148, 91, 0.1);
+        }
+
+        .data-stream { color: var(--neon-verde); font-size: 0.8rem; margin-bottom: 20px; }
+
+        .grid-struct { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+
+        .modulo { border: 1px solid #333; padding: 20px; }
+
+        .inject-btn {
+            background: #111; border: 1px solid #444; color: white;
+            width: 100%; padding: 10px; margin: 5px 0; cursor: pointer;
+            text-align: left; transition: 0.2s;
+        }
+
+        .inject-btn:hover { border-color: var(--dorado); background: #1a1a1a; }
+
+        #memoria-visor {
+            background: black; padding: 20px; border: 2px solid var(--dorado);
+            color: var(--dorado); height: 150px; overflow: hidden;
+        }
+
+        @keyframes glitch { 0% { transform: translate(2px, 2px); } 50% { transform: translate(-2px, -2px); } 100% { transform: translate(0); } }
+        .glitch-effect { animation: glitch 0.2s infinite; }
+    </style>
+</head>
+<body>
+
+<button class="btn-volver" onclick="window.location.href='Conocimientos.html#contenidos'">// ESCAPE_CORE</button>
+
+<div class="glitch-container">
+    <h1>[ ESTRUCTURAS_DE_DATOS ]</h1>
+    
+    <div class="terminal">
+        <div class="data-stream">> SISTEMA_INICIALIZADO: STRUCT_ENGINE_V1.0</div>
+        <p>Una estructura (<strong>struct</strong>) permite agrupar diferentes tipos de datos bajo un mismo identificador. Es el bloque de construcción fundamental para objetos más complejos.</p>
+        
+        <div class="grid-struct">
+            <div class="modulo">
+                <h3>// INYECCIÓN DE DATOS</h3>
+                <button class="inject-btn" onclick="inject('string nombre = &quot;Lizz&quot;;')">>> INJECT: STRING_NAME</button>
+                <button class="inject-btn" onclick="inject('int ID = 101010;')">>> INJECT: INT_IDENTIFIER</button>
+                <button class="inject-btn" onclick="inject('float status = 1.0;')">>> INJECT: FLOAT_STATUS</button>
+                <button style="color:var(--error); background:transparent; border:none; margin-top:10px; cursor:pointer;" onclick="reset()">[ PURGAR_MEMORIA ]</button>
+            </div>
+
+            <div class="modulo">
+                <h3>// MEMORIA_VISOR</h3>
+                <div id="memoria-visor" class="glitch-effect">struct { ... }</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let buffer = [];
+    function inject(data) {
+        buffer.push(data);
+        const visor = document.getElementById('memoria-visor');
+        visor.innerText = "struct {\n  " + buffer.join('\n  ') + "\n};";
+        visor.classList.add('glitch-effect');
+        setTimeout(() => visor.classList.remove('glitch-effect'), 200);
+    }
+    function reset() {
+        buffer = [];
+        document.getElementById('memoria-visor').innerText = "struct { ... }";
+    }
+</script>
+
+</body>
+</html>

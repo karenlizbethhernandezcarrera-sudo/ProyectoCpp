@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Lab: Condicionales y Ciclos C++</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+        :root {
+            --fondo: #fcfbfa;
+            --texto: #121214;
+            --tarjeta-bg: #ffffff;
+            --acento: #8c7853; 
+            --acento-hover: #736140;
+            --codigo-bg: #18181b;
+            --linea: #e4e4e7;
+            --exito: #10b981;
+            --error: #ef4444;
+            --diagrama-bg: #f4f4f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--fondo); color: var(--texto); padding: 40px 20px; font-family: 'Inter', system-ui, sans-serif; line-height: 1.5; }
+        
+        .contenedor { max-width: 1100px; margin: 0 auto; }
+        
+        .btn-regresar {
+            display: inline-flex;
+            align-items: center;
+            color: var(--acento);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: transform 0.2s;
+        }
+        .btn-regresar:hover { transform: translateX(-4px); }
+
+        header { margin-bottom: 40px; text-align: center; }
+        header h1 { font-size: 2.4rem; font-weight: 300; letter-spacing: 1px; text-transform: uppercase; }
+        header p { color: #71717a; font-style: italic; margin-top: 5px; }
+
+        /* Navegación Principal */
+        .pestanas-principales { display: flex; gap: 15px; margin-bottom: 30px; border-bottom: 2px solid var(--linea); justify-content: center; }
+        .btn-pestana-global { background: none; border: none; padding: 12px 20px; font-size: 1rem; font-weight: 500; cursor: pointer; color: #a1a1aa; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+        .btn-pestana-global.activa { color: var(--acento); font-weight: 700; border-bottom: 4px solid var(--acento); }
+
+        .vista-global { display: none; }
+        .vista-global.activa { display: block; animation: fIn 0.4s ease; }
+
+        /* Dashboard de Subsecciones */
+        .dashboard { display: grid; grid-template-columns: 260px 1fr; gap: 30px; margin-top: 10px; }
+        
+        .menu-sentencias {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--tarjeta-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--linea);
+            height: fit-content;
+        }
+
+        .btn-sentencia {
+            background: none;
+            border: none;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 8px;
+            color: #71717a;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-sentencia:hover { background: #f4f4f5; color: var(--texto); }
+        .btn-sentencia.activa { background: var(--acento); color: white; font-weight: 600; }
+
+        .contenido-principal {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--linea);
+            min-height: 500px;
+        }
+
+        .seccion-sentencia { display: none; }
+        .seccion-sentencia.activa { display: block; animation: fIn 0.3s ease; }
+
+        @keyframes fIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tarjetas de Información Corta */
+        .meta-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .bloque-info { background: #fafafa; padding: 18px; border-left: 3px solid var(--acento); border-radius: 8px; border: 1px solid var(--linea); border-left-width: 4px; }
+        .bloque-info h4 { font-size: 0.8rem; text-transform: uppercase; color: var(--acento); margin-bottom: 6px; letter-spacing: 0.5px; }
+        .bloque-info p { font-size: 0.9rem; color: #3f3f46; }
+
+        /* Simulación de Contenedores de Imágenes / Diagramas Explicativos */
+        .contenedor-diagrama-grafico {
+            background: var(--diagrama-bg);
+            border: 1px dashed var(--acento);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .diagrama-titulo { font-size: 0.85rem; text-transform: uppercase; color: var(--acento); font-weight: 700; margin-bottom: 15px; letter-spacing: 1px; }
+        
+        .flex-diagrama { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .nodo-flow { background: white; border: 2px solid #27272a; padding: 10px 15px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .nodo-decision { background: #fffbeb; border: 2px solid #d97706; transform: rotate(0deg); clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); padding: 25px 15px; width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; text-align: center; line-height: 1.2; }
+        .flecha-flow { font-size: 1.2rem; color: var(--acento); font-weight: bold; }
+
+        /* Bloques de Código */
+        pre { background: var(--codigo-bg); color: #f4f4f5; padding: 20px; border-radius: 10px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; margin: 15px 0; border-left: 4px solid var(--acento); position: relative; }
+        .badge-sintaxis { color: #f43f5e; font-weight: bold; }
+        .tag-ejemplo { position: absolute; top: 10px; right: 15px; font-size: 0.75rem; color: #a1a1aa; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Interactividad y Consolas */
+        .contenedor-interactivo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; margin-top: 25px; border-top: 1px solid var(--linea); padding-top: 20px; }
+        .col-interaccion { background: #fafafa; border: 1px solid var(--linea); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+        .interaccion-control label { font-weight: 500; font-size: 0.88rem; display: block; margin-bottom: 6px; color: #27272a; }
+        .interaccion-control input, .interaccion-control select { padding: 10px; width: 100%; border: 1px solid var(--linea); border-radius: 6px; font-size: 0.9rem; outline: none; background: white; }
+        
+        .consola-resultado { background: #09090b; color: #10b981; border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; border: 1px solid #27272a; }
+        .log-pantalla { min-height: 110px; white-space: pre-line; margin-top: 8px; line-height: 1.5; }
+
+        .btn-accion { background: var(--acento); color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; transition: background 0.2s; width: 100%; }
+        .btn-accion:hover { background: var(--acento-hover); }
+
+        /* Bloques de Juegos y Evaluaciones */
+        .zona-interactiva-juegos { background: #111113; border: 1px solid #27272a; border-radius: 14px; padding: 25px; color: white; margin-bottom: 35px; text-align: center; }
+        .zona-interactiva-juegos h2 { font-weight: 400; font-size: 1.3rem; margin-bottom: 10px; color: #f4f4f5; }
+        .game-box { font-family: 'JetBrains Mono', monospace; font-size: 1rem; background: #18181b; padding: 15px; border-radius: 8px; display: inline-block; margin: 15px 0; border: 1px dashed #3f3f46; color: #e4e4e7; text-align: left; }
+
+        .seccion-quiz { background: white; border: 1px solid var(--linea); border-radius: 14px; padding: 30px; margin-bottom: 30px; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--linea); padding-bottom: 12px; margin-bottom: 20px; }
+        .quiz-progreso { font-size: 0.85rem; font-weight: 600; color: var(--acento); background: #fafafa; padding: 4px 12px; border-radius: 15px; border: 1px solid var(--linea); }
+        .box-pregunta { display: none; }
+        .box-pregunta.activa { display: block; animation: fIn 0.3s ease; }
+        .opciones-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .btn-opcion { text-align: left; padding: 12px 18px; background: #fafafa; border: 1px solid var(--linea); border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+        .btn-opcion:hover { border-color: var(--acento); background: #fbfbfa; }
+        .panel-resultados { text-align: center; display: none; padding: 20px 0; }
+
+        @media (max-width: 850px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .contenedor-interactivo { grid-template-columns: 1fr; }
+            .menu-sentencias { flex-direction: row; overflow-x: auto; }
+            .btn-sentencia { white-space: nowrap; }
+        }
+        footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--linea); font-size: 0.85rem; color: #71717a; }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <a href="Conocimientos.html#contenidos" class="btn-regresar">← Volver</a>
+    
+    <header>
+        <h1>Consola de Estructuras Fundamentales</h1>
+        <p>Aprende de forma visual y corre código C++ en tiempo real.</p>
+    </header>
+
+    <!-- Pestañas de Navegación de Nivel Superior -->
+    <nav class="pestanas-principales">
+        <button id="tab-global-condicionales" class="btn-pestana-global activa" onclick="cambiarSeccionGlobal('condicionales')">Sentencias Condicionales</button>
+        <button id="tab-global-ciclos" class="btn-pestana-global" onclick="cambiarSeccionGlobal('ciclos')">Estructuras Repetitivas (Ciclos)</button>
+        <button id="tab-global-evaluaciones" class="btn-pestana-global" onclick="cambiarSeccionGlobal('evaluaciones')">Evaluaciones y Juegos</button>
+    </nav>
+
+    <!-- MODULO 1: SENTENCIAS CONDICIONALES -->
+    <div id="modulo-condicionales" class="vista-global activa">
+        <div class="dashboard">
+            <aside class="menu-sentencias">
+                <button class="btn-sentencia activa" onclick="cambiarSubModulo('if', this)">Sentencia IF</button>
+                <button class="btn-sentencia" onclick="cambiarSubModulo('ifelse', this)">Sentencia IF - ELSE</button>
+                <button class="btn-sentencia" onclick="cambiarSubModulo('elseif', this)">Sentencia ELSE IF</button>
+            </aside>
+
+            <main class="contenido-principal">
+                <!-- IF SIMPLE -->
+                <div id="sub-if" class="seccion-sentencia activa">
+                    <h2>Sentencia <code>if</code> (Filtro Unidireccional)</h2>
+                    <div class="meta-info">
+                        <div class="bloque-info">
+                            <h4>¿Qué es?</h4>
+                            <p>Estructura de control básica que evalúa si una expresión lógica se cumple. Si resulta verdadera, ejecuta el código interior.</p>
+                        </div>
+                        <div class="bloque-info">
+                            <h4>Elementos Clave</h4>
+                            <p>Usa operadores relacionales (<code>&gt;, &lt;, ==, !=</code>) dentro de sus paréntesis indispensables.</p>
+                        </div>
+                    </div>
+
+                    <div class="contenedor-diagrama-grafico">
+                        <div class="diagrama-titulo">Imagen Explicativa: Flujo Lógico IF</div>
+                        <div class="flex-diagrama">
+                            <div class="nodo-flow">[Dato Entrante]</div>
+                            <div class="flecha-flow">→</div>
+                            <div class="nodo-decision">¿Condición Verdadera?</div>
+                            <div class="flecha-flow">→ (Sí) →</div>
+                            <div class="nodo-flow">Ejecutar Instrucciones Internas</div>
+                            <div class="flecha-flow">→</div>
+                            <div class="nodo-flow">[Fin Flujo]</div>
+                        </div>
+                    </div>
+
+                    <h3>Código de Ejemplo Completo</h3>
+                    <pre><span class="tag-ejemplo">Ejemplo 1: Validación básica</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int velocidad;
+    cout &lt;&lt; "Ingresa tu velocidad actual en km/h: ";
+    cin &gt;&gt; velocidad;
+
+    <span class="badge-sintaxis">if</span> (velocidad &gt; 100) {
+        cout &lt;&lt; "ALERTA: Reduciendo velocidad por exceso." &lt;&lt; endl;
+    }
+    return 0;
+}</pre>
+
+                    <div class="contenedor-interactivo">
+                        <div class="col-interaccion">
+                            <div class="interaccion-control">
+                                <label>Ingresa una velocidad límite para el simulador:</label>
+                                <input type="number" id="val-if" value="120">
+                            </div>
+                            <button class="btn-accion" onclick="correrIf()">Compilar y Ejecutar</button>
+                        </div>
+                        <div class="consola-resultado">
+                            <strong>Consola Remota C++:</strong>
+                            <div class="log-pantalla" id="log-if">Esperando compilación...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IF-ELSE -->
+                <div id="sub-ifelse" class="seccion-sentencia">
+                    <h2>Sentencia <code>if - else</code> (Bifurcación Alternativa)</h2>
+                    <div class="meta-info">
+                        <div class="bloque-info">
+                            <h4>¿Qué es?</h4>
+                            <p>Una estructura binaria. Cuando la condición primaria del <code>if</code> no se cumple, el programa toma forzosamente el camino del <code>else</code>.</p>
+                        </div>
+                        <div class="bloque-info">
+                            <h4>Sintaxis Universal</h4>
+                            <p><code>if (condicion) { // Ruta A } else { // Ruta B }</code></p>
+                        </div>
+                    </div>
+
+                    <div class="contenedor-diagrama-grafico">
+                        <div class="diagrama-titulo">Imagen Explicativa: Bifurcación IF-ELSE</div>
+                        <div class="flex-diagrama">
+                            <div class="nodo-decision">¿Condición?</div>
+                            <div class="flecha-flow">➔ (Falso) ➔</div>
+                            <div class="nodo-flow">Bloque ELSE (Ruta B)</div>
+                        </div>
+                    </div>
+
+                    <h3>Código de Ejemplo Completo</h3>
+                    <pre><span class="tag-ejemplo">Ejemplo 2: Validación Binaria</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int bateria;
+    cout &lt;&lt; "Porcentaje de bateria: ";
+    cin &gt;&gt; bateria;
+
+    <span class="badge-sintaxis">if</span> (bateria &gt;= 20) {
+        cout &lt;&lt; "Estado del sistema: Optimo." &lt;&lt; endl;
+    } <span class="badge-sintaxis">else</span> {
+        cout &lt;&lt; "ADVERTENCIA: Conecta el cargador." &lt;&lt; endl;
+    }
+    return 0;
+}</pre>
+
+                    <div class="contenedor-interactivo">
+                        <div class="col-interaccion">
+                            <div class="interaccion-control">
+                                <label>Nivel de batería (0-100):</label>
+                                <input type="number" id="val-ifelse" value="15">
+                            </div>
+                            <button class="btn-accion" onclick="correrIfElse()">Compilar y Ejecutar</button>
+                        </div>
+                        <div class="consola-resultado">
+                            <strong>Consola Remota C++:</strong>
+                            <div class="log-pantalla" id="log-ifelse">Esperando compilación...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ELSE IF -->
+                <div id="sub-elseif" class="seccion-sentencia">
+                    <h2>Sentencia <code>else if</code> (Estructura Multicapa)</h2>
+                    <div class="meta-info">
+                        <div class="bloque-info">
+                            <h4>¿Qué es?</h4>
+                            <p>Permite ligar múltiples filtros lógicos ordenados en cascada. Ideales para escalas numéricas complejas o clasificaciones de datos.</p>
+                        </div>
+                        <div class="bloque-info">
+                            <h4>Funcionamiento</h4>
+                            <p>Se evalúa secuencialmente de arriba hacia abajo. En cuanto un filtro es verdadero, su código se ejecuta y rompe la cadena restante.</p>
+                        </div>
+                    </div>
+
+                    <h3>Código de Ejemplo Completo</h3>
+                    <pre><span class="tag-ejemplo">Ejemplo 3: Rango de Temperatura</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int temp;
+    cout &lt;&lt; "Grados centigrados: ";
+    cin &gt;&gt; temp;
+
+    <span class="badge-sintaxis">if</span> (temp &gt;= 30) {
+        cout &lt;&lt; "Clima detectado: Calido." &lt;&lt; endl;
+    } <span class="badge-sintaxis">else if</span> (temp &gt;= 15) {
+        cout &lt;&lt; "Clima detectado: Templado." &lt;&lt; endl;
+    } <span class="badge-sintaxis">else {</span>
+        cout &lt;&lt; "Clima detectado: Frio." &lt;&lt; endl;
+    }
+    return 0;
+}</pre>
+
+                    <div class="contenedor-interactivo">
+                        <div class="col-interaccion">
+                            <div class="interaccion-control">
+                                <label>Ingresa la temperatura en °C:</label>
+                                <input type="number" id="val-elseif" value="22">
+                            </div>
+                            <button class="btn-accion" onclick="correrElseIf()">Compilar y Ejecutar</button>
+                        </div>
+                        <div class="consola-resultado">
+                            <strong>Consola Remota C++:</strong>
+                            <div class="log-pantalla" id="log-elseif">Esperando compilación...</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODULO 2: ESTRUCTURAS REPETITIVAS (CICLOS) -->
+    <div id="modulo-ciclos" class="vista-global">
+        <div class="dashboard">
+            <aside class="menu-sentencias">
+                <button class="btn-sentencia activa" onclick="cambiarSubModulo('while', this)">Bucle WHILE</button>
+                <button class="btn-sentencia" onclick="cambiarSubModulo('dowhile', this)">Bucle DO - WHILE</button>
+                <button class="btn-sentencia" onclick="cambiarSubModulo('for', this)">Bucle FOR</button>
+            </aside>
+
+            <main class="contenido-principal">
+                <!-- WHILE -->
+                <div id="sub-while" class="seccion-sentencia activa">
+                    <h2>Bucle <code>while</code> (Ciclo Pre-Prueba)</h2>
+                    <div class="meta-info">
+                        <div class="bloque-info">
+                            <h4>¿Qué es?</h4>
+                            <p>Un ciclo condicional que ejecuta repetidamente sus sentencias internas **siempre y cuando** la condición permanezca verdadera.</p>
+                        </div>
+                        <div class="bloque-info">
+                            <h4>Riesgo Operativo</h4>
+                            <p>Si la condición nunca se vuelve falsa dentro del cuerpo del ciclo, el programa caerá en un bucle infinito causante de congelamiento de pantalla.</p>
+                        </div>
+                    </div>
+
+                    <div class="contenedor-diagrama-grafico">
+                        <div class="diagrama-titulo">Imagen Explicativa: Bucle WHILE</div>
+                        <div class="flex-diagrama">
+                            <div class="nodo-decision">¿Sigue siendo V?</div>
+                            <div class="flecha-flow">➔ (Sí) ➔</div>
+                            <div class="nodo-flow">Código Interno + Alterar Variable</div>
+                            <div class="flecha-flow">➔ (Regresa) ➔</div>
+                        </div>
+                    </div>
+
+                    <h3>Código de Ejemplo Completo</h3>
+                    <pre><span class="tag-ejemplo">Ejemplo 4: Multiplicador Secuencial</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int i = 1;
+    <span class="badge-sintaxis">while</span> (i &lt;= 3) {
+        cout &lt;&lt; "Contador actual WHILE: " &lt;&lt; i &lt;&lt; endl;
+        i++;
+    }
+    return 0;
+}</pre>
+
+                    <div class="contenedor-interactivo">
+                        <div class="col-interaccion">
+                            <div class="interaccion-control">
+                                <label>Límite máximo de vueltas WHILE:</label>
+                                <input type="number" id="val-while" value="3" min="1" max="10">
+                            </div>
+                            <button class="btn-accion" onclick="correrWhile()">Simular Iteración</button>
+                        </div>
+                        <div class="consola-resultado">
+                            <strong>Consola Remota C++:</strong>
+                            <div class="log-pantalla" id="log-while">Esperando simulación...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DO WHILE -->
+                <div id="sub-dowhile" class="seccion-sentencia">
+                    <h2>Bucle <code>do - while</code> (Ciclo Post-Prueba)</h2>
+                    <div class="meta-info">
+                        <div class="bloque-info">
+                            <h4>¿Qué es?</h4>
+                            <p>Variación estructural que procesa el cuerpo de instrucciones **al menos una vez** de forma obligatoria, debido a que evalúa la condición al final.</p>
+                        </div>
+                        <div class="bloque-info">
+                            <h4>Detalle de Sintaxis</h4>
+                            <p>Es la única estructura cíclica que requiere obligatoriamente terminar con un punto y coma (<code>;</code>) al cerrarse.</p>
+                        </div>
+                    </div>
+
+                    <h3>Código de Ejemplo Completo</h3>
+                    <pre><span class="tag-ejemplo">Ejemplo 5: Forzar Token Correcto</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int token;
+    <span class="badge-sintaxis">do</span> {
+        cout &lt;&lt; "Introduce pin numerico de desbloqueo: ";
+        cin &gt;&gt; token;
+    } <span class="badge-sintaxis">while</span> (token != 99);
+
+    cout &lt;&lt; "Pin Correcto. Interfaz liberada." &lt;&lt; endl;
+    return 0;
+}</pre>
+
+                    <div class="contenedor-interactivo">
+                        <div class="col-interaccion">
+                            <div class="interaccion-control">
+                                <label>Digita intentos separados por coma (ej: 12, 45, 99):</label>
+                                <input type="text" id="val-dowhile" value="50, 99">
+                            </div>
+                            <button class="btn-accion" onclick="correrDoWhile()">Simular Iteración</button>
+                        </div>
+                        <div class="consola-resultado">
+                            <strong>Consola Remota C++:</strong>
+                            <div class="log-pantalla" id="log-dowhile">Esperando simulación...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOR -->
+                <div id="sub-for" class="seccion-sentencia">
+                    <h2>Bucle <code>for</code> (Estructura Automática Determinada)</h2>
+                    <div class="meta-info">
+                        <div class="bloque-info">
+                            <h4>¿Qué es?</h4>
+                            <p>Estructura de control optimizada para repetir un bloque de código un número conocido de veces mediante un contador integrado.</p>
+                        </div>
+                        <div class="bloque-info">
+                            <h4>Diseño de Cabecera</h4>
+                            <p>Combina de forma compacta en una sola línea la inicialización, la condición lógica y la tasa de incremento.</p>
+                        </div>
+                    </div>
+
+                    <h3>Código de Ejemplo Completo</h3>
+                    <pre><span class="tag-ejemplo">Ejemplo 6: Incrementos Controlados</span>
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    <span class="badge-sintaxis">for</span> (int i = 1; i &lt;= 4; i++) {
+        cout &lt;&lt; "Indice del bucle FOR = " &lt;&lt; i &lt;&lt; endl;
+    }
+    return 0;
+}</pre>
+
+                    <div class="contenedor-interactivo">
+                        <div class="col-interaccion">
+                            <div class="interaccion-control">
+                                <label>Número total de vueltas FOR:</label>
+                                <input type="number" id="val-for" value="4" min="1" max="10">
+                            </div>
+                            <button class="btn-accion" onclick="correrFor()">Simular Iteración</button>
+                        </div>
+                        <div class="consola-resultado">
+                            <strong>Consola Remota C++:</strong>
+                            <div class="log-pantalla" id="log-for">Esperando simulación...</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODULO 3: EVALUACIONES SEPARADAS Y JUEGOS -->
+    <div id="modulo-evaluaciones" class="vista-global">
+        
+        <!-- MINI JUEGO INTERACTIVO -->
+        <div class="zona-interactiva-juegos">
+            <h2>🎮 Sandbox de Simulación Automática</h2>
+            <p style="color: #a1a1aa; font-size: 0.88rem;">Averigua mentalmente el output final del programa y verifícalo al instante:</p>
+            <div class="game-box">
+                int n = 5;<br>
+                if (n == 5) { n += 10; }<br>
+                cout &lt;&lt; n;
+            </div>
+            <div style="margin-top: 10px;">
+                <select id="juego-opt" style="padding: 10px; border-radius: 6px; background: #27272a; color: white; border: 1px solid #3f3f46;">
+                    <option value="fail">Imprime 5</option>
+                    <option value="win">Imprime 15</option>
+                    <option value="fail2">Imprime 10</option>
+                </select>
+                <button onclick="validarSandbox()" style="background: var(--acento); border:none; padding:10px 20px; color:white; border-radius:6px; cursor:pointer; margin-left:8px; font-weight:600;">Lanzar Ejecución</button>
+            </div>
+            <div id="juego-res" style="margin-top:12px; font-weight:600; font-family:'JetBrains Mono';"></div>
+        </div>
+
+        <!-- EVALUACION 1: CONDICIONALES -->
+        <div class="seccion-quiz" id="bloque-quiz-condicionales">
+            <div class="quiz-header">
+                <h3>📝 Evaluación Especializada: Sentencias Condicionales</h3>
+                <div class="quiz-progreso" id="progreso-c">Pregunta 1 de 5</div>
+            </div>
+            <div id="quiz-dinamico-c"></div>
+            <div class="panel-resultados" id="res-final-c">
+                <h4 style="color:var(--acento); font-size:1.3rem; margin-bottom:10px;">Resultado del Diagnóstico Condicional</h4>
+                <p id="puntos-c" style="margin-bottom:15px; color:#3f3f46;"></p>
+                <button class="btn-accion" onclick="reiniciarQuizC()" style="width:auto; padding:10px 25px;">Volver a Intentar</button>
+            </div>
+        </div>
+
+        <!-- EVALUACION 2: CICLOS -->
+        <div class="seccion-quiz" id="bloque-quiz-ciclos">
+            <div class="quiz-header">
+                <h3>🔄 Evaluación Especializada: Estructuras Repetitivas</h3>
+                <div class="quiz-progreso" id="progreso-loops">Pregunta 1 de 5</div>
+            </div>
+            <div id="quiz-dinamico-loops"></div>
+            <div class="panel-resultados" id="res-final-loops">
+                <h4 style="color:var(--acento); font-size:1.3rem; margin-bottom:10px;">Resultado del Diagnóstico de Ciclos</h4>
+                <p id="puntos-loops" style="margin-bottom:15px; color:#3f3f46;"></p>
+                <button class="btn-accion" onclick="reiniciarQuizLoops()" style="width:auto; padding:10px 25px;">Volver a Intentar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Entorno de Desarrollo Web Multi-Prácticas Informáticas.</p>
+    </footer>
+</div>
+
+<script>
+    // CONTROL DE PESTAÑAS DEL CORE
+    function cambiarSeccionGlobal(id) {
+        document.querySelectorAll('.vista-global').forEach(v => v.classList.remove('activa'));
+        document.querySelectorAll('.btn-pestana-global').forEach(b => b.classList.remove('activa'));
+        
+        document.getElementById('modulo-' + id).classList.add('activa');
+        document.getElementById('tab-global-' + id).classList.add('activa');
+    }
+
+    function cambiarSubModulo(targetId, btnElement) {
+        const contenedor = btnElement.closest('.dashboard');
+        contenedor.querySelectorAll('.btn-sentencia').forEach(b => b.classList.remove('activa'));
+        contenedor.querySelectorAll('.seccion-sentencia').forEach(s => s.classList.remove('activa'));
+        
+        btnElement.classList.add('activa');
+        document.getElementById('sub-' + targetId).classList.add('activa');
+    }
+
+    // CONTROL DEL SANDBOX INTERACTIVO
+    function validarSandbox() {
+        const val = document.getElementById('juego-opt').value;
+        const out = document.getElementById('juego-res');
+        if(val === 'win') {
+            out.style.color = "#10b981";
+            out.innerText = "✓ ¡Correcto! Al cumplirse la condición (5 == 5), sumamos 10 al valor original de n.";
+        } else {
+            out.style.color = "#ef4444";
+            out.innerText = "❌ Incorrecto. Revisa el valor inicial de la variable.";
+        }
+    }
+
+    // SIMULADORES DE COMPILACIÓN (SALIDAS DE CONSOLA DEV-C++)
+    const footerConsola = "\n\n--------------------------------\nProcess exited with return value 0\nPress any key to continue . . .";
+
+    function correrIf() {
+        const val = parseInt(document.getElementById('val-if').value) || 0;
+        const log = document.getElementById('log-if');
+        let txt = `C:\\Dev-Cpp\\proyecto.exe\nIngresa tu velocidad actual en km/h: ${val}\n`;
+        if (val > 100) {
+            txt += "ALERTA: Reduciendo velocidad por exceso.\n";
+        }
+        log.innerText = txt + footerConsola;
+    }
+
+    function correrIfElse() {
+        const val = parseInt(document.getElementById('val-ifelse').value) || 0;
+        const log = document.getElementById('log-ifelse');
+        let txt = `C:\\Dev-Cpp\\proyecto.exe\nPorcentaje de bateria: ${val}\n`;
+        if (val >= 20) {
+            txt += "Estado del sistema: Optimo.\n";
+        } else {
+            txt += "ADVERTENCIA: Conecta el cargador.\n";
+        }
+        log.innerText = txt + footerConsola;
+    }
+
+    function correrElseIf() {
+        const val = parseInt(document.getElementById('val-elseif').value) || 0;
+        const log = document.getElementById('log-elseif');
+        let txt = `C:\\Dev-Cpp\\proyecto.exe\nGrados centigrados: ${val}\n`;
+        if (val >= 30) {
+            txt += "Clima detectado: Calido.\n";
+        } else if (val >= 15) {
+            txt += "Clima detectado: Templado.\n";
+        } else {
+            txt += "Clima detectado: Frio.\n";
+        }
+        log.innerText = txt + footerConsola;
+    }
+
+    function correrWhile() {
+        const val = parseInt(document.getElementById('val-while').value) || 3;
+        const log = document.getElementById('log-while');
+        let txt = "C:\\Dev-Cpp\\proyecto.exe\n";
+        let i = 1;
+        while(i <= val) {
+            txt += `Contador actual WHILE: ${i}\n`;
+            i++;
+        }
+        log.innerText = txt + footerConsola;
+    }
+
+    function correrDoWhile() {
+        const inputs = document.getElementById('val-dowhile').value.split(',');
+        const log = document.getElementById('log-dowhile');
+        let txt = "C:\\Dev-Cpp\\proyecto.exe\n";
+        let escape = false;
+        for(let a=0; a<inputs.length; a++){
+            let act = inputs[a].trim();
+            if(act === "") continue;
+            txt += `Introduce pin numerico de desbloqueo: ${act}\n`;
+            if(act === "99") { escape = true; break; }
+        }
+        if(escape) txt += "Pin Correcto. Interfaz liberada.\n";
+        else txt += "[Alerta: Ciclo latente esperando el token terminador 99...]\n";
+        log.innerText = txt + footerConsola;
+    }
+
+    function correrFor() {
+        const val = parseInt(document.getElementById('val-for').value) || 4;
+        const log = document.getElementById('log-for');
+        let txt = "C:\\Dev-Cpp\\proyecto.exe\n";
+        for(let i=1; i<=val; i++) {
+            txt += `Indice del bucle FOR = ${i}\n`;
+        }
+        log.innerText = txt + footerConsola;
+    }
+
+    // CONTEXTO BANCO DE EVALUACIONES SEPARADAS
+    const testCondicionales = [
+        { p: "¿Cuál de las siguientes es una estructura de control condicional doble?", o: ["if simple", "if - else", "while alternativo"], a: 1 },
+        { p: "¿Qué símbolo es obligatorio para encerrar la condición lógica de un IF?", o: ["Corchetes [ ]", "Comillas \" \"", "Paréntesis ( )"], a: 2 },
+        { p: "Si se tienen 5 condiciones diferentes enlazadas, ¿cuál es la sentencia ideal?", o: ["else if encadenado", "while compuesto", "if directo sin llaves"], a: 0 },
+        { p: "¿Cuándo se ejecuta el bloque dentro de una cláusula <code>else</code>?", o: ["Cuando el if principal resulta falso", "Siempre que compile el programa", "Al iniciar el sistema"], a: 0 },
+        { p: "¿Qué tipo de datos arroja una evaluación lógica condicional?", o: ["Un número decimal", "Un valor Booleano (Verdadero/Falso)", "Una cadena de texto"], a: 1 }
+    ];
+
+    const testCiclos = [
+        { p: "¿Qué bucle garantiza ejecutar el bloque interno al menos una vez antes de comprobar la condición?", o: ["while", "for", "do - while"], a: 2 },
+        { p: "¿Qué carácter especial requiere obligatoriamente el final de la línea del <code>while</code> en un do-while?", o: ["Dos puntos :", "Punto y coma ;", "Llave invertida"], a: 1 },
+        { p: "¿Qué error grave se genera si la condición de permanencia de un bucle jamás cambia a falsa?", o: ["Un bucle infinito", "Un salto de compilador", "Pérdida de variables"], a: 0 },
+        { p: "Estructura cíclica optimizada que condensa la inicialización, la condición y el aumento en una sola línea:", o: ["for", "while", "do-while"], a: 0 },
+        { p: "¿Cuál es el operador relacional correcto para evaluar si dos variables contienen el mismo valor?", o: ["=", "==", "!="], a: 1 }
+    ];
+
+    let idxC = 0, scoreC = 0;
+    let idxL = 0, scoreL = 0;
+
+    function renderQuizC() {
+        const target = document.getElementById('quiz-dinamico-c');
+        target.innerHTML = "";
+        testCondicionales.forEach((item, index) => {
+            let div = document.createElement('div');
+            div.className = `box-pregunta ${index === 0 ? 'activa' : ''}`;
+            div.id = `q-c-${index}`;
+            let opciones = item.o.map((o, oIdx) => `<button class="btn-opcion" onclick="checkQuizC(${index}, ${oIdx})">${o}</button>`).join('');
+            div.innerHTML = `<div style='font-weight:600; color:#18181b; margin-bottom:12px;'>${index+1}. ${item.p}</div><div class='opciones-lista'>${opciones}</div>`;
+            target.appendChild(div);
+        });
+    }
+
+    function checkQuizC(pIdx, oIdx) {
+        if(oIdx === testCondicionales[pIdx].a) scoreC++;
+        document.getElementById(`q-c-${pIdx}`).classList.remove('activa');
+        if(pIdx + 1 < testCondicionales.length) {
+            idxC++;
+            document.getElementById(`q-c-${idxC}`).classList.add('activa');
+            document.getElementById('progreso-c').innerText = `Pregunta ${idxC + 1} de 5`;
+        } else {
+            document.getElementById('progreso-c').style.display = 'none';
+            document.getElementById('res-final-c').style.display = 'block';
+            document.getElementById('puntos-c').innerText = `Puntuación obtenida: ${scoreC} de 5 respuestas correctas.`;
+        }
+    }
+
+    function renderQuizLoops() {
+        const target = document.getElementById('quiz-dinamico-loops');
+        target.innerHTML = "";
+        testCiclos.forEach((item, index) => {
+            let div = document.createElement('div');
+            div.className = `box-pregunta ${index === 0 ? 'activa' : ''}`;
+            div.id = `q-l-${index}`;
+            let opciones = item.o.map((o, oIdx) => `<button class="btn-opcion" onclick="checkQuizLoops(${index}, ${oIdx})">${o}</button>`).join('');
+            div.innerHTML = `<div style='font-weight:600; color:#18181b; margin-bottom:12px;'>${index+1}. ${item.p}</div><div class='opciones-lista'>${opciones}</div>`;
+            target.appendChild(div);
+        });
+    }
+
+    function checkQuizLoops(pIdx, oIdx) {
+        if(oIdx === testCiclos[pIdx].a) scoreL++;
+        document.getElementById(`q-l-${pIdx}`).classList.remove('activa');
+        if(pIdx + 1 < testCiclos.length) {
+            idxL++;
+            document.getElementById(`q-l-${idxL}`).classList.add('activa');
+            document.getElementById('progreso-loops').innerText = `Pregunta ${idxL + 1} de 5`;
+        } else {
+            document.getElementById('progreso-loops').style.display = 'none';
+            document.getElementById('res-final-loops').style.display = 'block';
+            document.getElementById('puntos-loops').innerText = `Puntuación obtenida: ${scoreL} de 5 respuestas correctas.`;
+        }
+    }
+
+    function reiniciarQuizC() {
+        idxC = 0; scoreC = 0;
+        document.getElementById('res-final-c').style.display = 'none';
+        document.getElementById('progreso-c').style.display = 'block';
+        document.getElementById('progreso-c').innerText = "Pregunta 1 de 5";
+        renderQuizC();
+    }
+
+    function reiniciarQuizLoops() {
+        idxL = 0; scoreL = 0;
+        document.getElementById('res-final-loops').style.display = 'none';
+        document.getElementById('progreso-loops').style.display = 'block';
+        document.getElementById('progreso-loops').innerText = "Pregunta 1 de 5";
+        renderQuizLoops();
+    }
+
+    window.onload = function() {
+        correrIf(); correrIfElse(); correrElseIf();
+        correrWhile(); correrDoWhile(); correrFor();
+        renderQuizC(); renderQuizLoops();
+    };
+</script>
+
+</body>
+</html>

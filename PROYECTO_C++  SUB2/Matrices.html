@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lienzo Interactivo: El Arte de las Matrices en C++</title>
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --texto: #1a1a1a;
+            --dorado: #b5945b;
+            --dorado-oscuro: #8c703f;
+            --card-bg: #ffffff;
+            --borde: #e5e7eb;
+            --consola-bg: #111827;
+            --consola-texto: #10b981;
+            --celda-viva: #b5945b;
+            --celda-error: #ef4444;
+            --celda-correcta: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--texto); padding: 30px 15px; }
+
+        .contenedor { max-width: 1100px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 35px; }
+        header h1 { font-size: 2.2rem; font-weight: 300; letter-spacing: 2px; text-transform: uppercase; }
+        .linea-decorativa { width: 60px; height: 3px; background: var(--dorado); margin: 12px auto; border-radius: 2px; }
+        header p { color: #6b7280; font-style: italic; font-size: 1rem; }
+
+        /* Estilos de la Sección de Teoría */
+        .seccion-teoria { margin-bottom: 40px; display: flex; flex-direction: column; gap: 20px; }
+        .grid-teoria { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        
+        .tarjeta {
+            background: var(--card-bg);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .tarjeta h2 { font-size: 1.25rem; font-weight: 400; margin-bottom: 15px; border-left: 4px solid var(--dorado); padding-left: 10px; }
+        .tarjeta p { font-size: 0.95rem; color: #4b5563; line-height: 1.6; margin-bottom: 12px; }
+        .tarjeta ul { margin-left: 20px; color: #4b5563; font-size: 0.95rem; margin-bottom: 12px; }
+        .tarjeta li { margin-bottom: 6px; }
+
+        .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 30px; }
+        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+        
+        /* Matriz de Dibujo */
+        .zona-dibujo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+        }
+        .grid-matriz {
+            display: grid;
+            grid-template-columns: repeat(4, 65px);
+            gap: 10px;
+        }
+        .celda {
+            width: 65px;
+            height: 65px;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            user-select: none;
+            transition: transform 0.1s, background-color 0.2s, border-color 0.2s;
+        }
+        .celda:hover { transform: scale(1.05); border-color: var(--dorado); }
+        .celda span { font-size: 0.6rem; color: #9ca3af; font-weight: normal; margin-top: 2px; }
+
+        /* Estados del Pintado */
+        .celda.pintada { background-color: #fef3c7; border-color: var(--dorado); color: var(--dorado-oscuro); }
+        .celda.acierto { background-color: #d1fae5; border-color: var(--celda-correcta); color: #065f46; }
+        .celda.fallo { background-color: #fee2e2; border-color: var(--celda-error); color: #991b1b; animation: shake 0.2s ease-in-out 2; }
+
+        /* Consola de comandos */
+        .consola-compilador {
+            background: var(--consola-bg);
+            color: #f3f4f6;
+            font-family: 'Consolas', monospace;
+            padding: 18px;
+            border-radius: 8px;
+            min-height: 160px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-line;
+            border-left: 4px solid var(--dorado);
+        }
+        .resaltado-consola { color: #f59e0b; font-weight: bold; }
+
+        /* selectores de retos */
+        .control-retos { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .btn-reto {
+            background: #f3f4f6;
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn-reto:hover, .btn-reto.activo { background: var(--texto); color: white; border-color: var(--texto); }
+        .btn-reto code { font-family: 'Consolas', monospace; background: rgba(0,0,0,0.05); padding: 2px 5px; border-radius: 4px; }
+        .btn-reto.activo code { background: rgba(255,255,255,0.2); }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+        .kwd { color: #569cd6; }
+        .tipo { color: #4ec9b0; }
+        .cadena { color: #ce9178; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+
+        .btn-volver{
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--texto);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            z-index: 1000;
+            transition: .3s;
+        }
+        
+        .btn-volver:hover{
+            background: var(--dorado);
+            transform: translateX(-4px);
+        }
+
+        .estado-reto{
+            display:inline-block;
+            margin-top:15px;
+            padding:10px 18px;
+            background:#f3f4f6;
+            border-radius:30px;
+            font-size:.9rem;
+            font-weight:600;
+        }
+
+        .barra{
+            width:100%;
+            height:10px;
+            background:#e5e7eb;
+            border-radius:20px;
+            overflow:hidden;
+            margin-bottom:15px;
+        }
+
+        .avance{
+            width:0%;
+            height:100%;
+            background:var(--dorado);
+            transition:.3s;
+        }
+
+        .leyenda{
+            display:flex;
+            gap:20px;
+            justify-content:center;
+            margin-top:15px;
+            flex-wrap:wrap;
+            font-size:.85rem;
+        }
+
+        .cuadro{
+            width:14px;
+            height:14px;
+            display:inline-block;
+            border-radius:3px;
+            margin-right:6px;
+        }
+
+        .dorado{background:#fef3c7;}
+        .verde{background:#d1fae5;}
+        .rojo{background:#fee2e2;}
+
+        .com {    
+            color:#6a9955;
+            font-style:italic;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <button class="btn-volver" onclick="window.location.href='Conocimientos.html#contenidos'">
+        ← Volver 
+    </button>
+
+<div class="contenedor">
+    <header>
+        <h1>El Arte de las Matrices en C++</h1>
+        <div class="linea-decorativa"></div>
+        <p>Estructuras bidimensionales y la elegancia de la lógica espacial</p>
+    </header>
+
+    <!-- NUEVA SECCIÓN DE TEORÍA ENFOQUE LIMPIO -->
+    <div class="seccion-teoria">
+        <div class="grid-teoria">
+            <div class="tarjeta">
+                <h2>¿Qué es una Matriz?</h2>
+                <p>Una <strong>matriz</strong> (o arreglo bidimensional) es una estructura de datos estática y homogénea que organiza la información en una rejilla conceptual de <strong>filas y columnas</strong>.</p>
+                <p>Imagínalo como una tabla de Excel en la memoria RAM. Para acceder a cualquier elemento individual, necesitas usar un sistema de coordenadas de doble índice: el primero indica la fila y el segundo la columna.</p>
+                <blockquote><strong>Nota:</strong> En C++, los índices siempre comienzan a contar desde la posición <code>0</code>.</blockquote>
+            </div>
+
+            <div class="tarjeta">
+                <h2>Declaración e Inicialización</h2>
+                <p>Para declarar una matriz, debes especificar el tipo de dato, su identificador y el tamaño de sus dimensiones dentro de corchetes cuadrados:</p>
+                <pre><span class="tipo">int</span> miMatriz[3][4]; <span class="com">// 3 filas y 4 columnas</span></pre>
+                <p>Puedes inicializarla directamente en el código usando llaves anidadas que agrupan los valores fila por fila:</p>
+                <pre><span class="tipo">int</span> matriz[2][3] = {
+    {1, 2, 3}, <span class="com">// Fila 0</span>
+    {4, 5, 6}  <span class="com">// Fila 1</span>
+};</pre>
+            </div>
+        </div>
+
+        <div class="tarjeta">
+            <h2>Recorrido Completo con Ciclos Anidados</h2>
+            <p>Para leer, rellenar o manipular una matriz, se implementan de forma natural dos bucles <code>for</code> anidados. El ciclo externo controla la fila en la que nos encontramos, mientras el ciclo interno recorre cada una de las columnas pertenecientes a esa fila.</p>
+            <pre>
+<span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f < 3; f++) {
+    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c < 4; c++) {
+        cout << matriz[f][c] << <span class="cadena">" "</span>; <span class="com">// Imprime el elemento actual de la celda</span>
+    }
+    cout << endl; <span class="com">// Salto de línea al terminar cada fila completa</span>
+}</pre>
+        </div>
+    </div>
+
+    <!-- SECCIÓN INTERACTIVA ORIGINAL + DETALLES DINÁMICOS -->
+    <div class="layout">
+        
+        <!-- PANEL DE ACCIÓN -->
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="tarjeta">
+                <h2>1. El Lienzo de la Memoria Estática</h2>
+                <p style="font-size: 0.9rem; color: #555;">Haz clic en las celdas para interactuar con ellas. Cambia los modos de la derecha para poner a prueba tu lógica de coordenadas.</p>
+                
+                <div id="estadoReto" class="estado-reto">    
+                    Modo Exploración Libre
+                </div>
+
+                <div class="zona-dibujo">
+                    <div class="grid-matriz" id="matriz-interactiva">
+                        <div class="celda" data-f="0" data-c="0" onclick="clickCelda(this)">0<span>[0][0]</span></div>
+                        <div class="celda" data-f="0" data-c="1" onclick="clickCelda(this)">0<span>[0][1]</span></div>
+                        <div class="celda" data-f="0" data-c="2" onclick="clickCelda(this)">0<span>[0][2]</span></div>
+                        <div class="celda" data-f="0" data-c="3" onclick="clickCelda(this)">0<span>[0][3]</span></div>
+                        
+                        <div class="celda" data-f="1" data-c="0" onclick="clickCelda(this)">0<span>[1][0]</span></div>
+                        <div class="celda" data-f="1" data-c="1" onclick="clickCelda(this)">0<span>[1][1]</span></div>
+                        <div class="celda" data-f="1" data-c="2" onclick="clickCelda(this)">0<span>[1][2]</span></div>
+                        <div class="celda" data-f="1" data-c="3" onclick="clickCelda(this)">0<span>[1][3]</span></div>
+                        
+                        <div class="celda" data-f="2" data-c="0" onclick="clickCelda(this)">0<span>[2][0]</span></div>
+                        <div class="celda" data-f="2" data-c="1" onclick="clickCelda(this)">0<span>[2][1]</span></div>
+                        <div class="celda" data-f="2" data-c="2" onclick="clickCelda(this)">0<span>[2][2]</span></div>
+                        <div class="celda" data-f="2" data-c="3" onclick="clickCelda(this)">0<span>[2][3]</span></div>
+                        
+                        <div class="celda" data-f="3" data-c="0" onclick="clickCelda(this)">0<span>[3][0]</span></div>
+                        <div class="celda" data-f="3" data-c="1" onclick="clickCelda(this)">0<span>[3][1]</span></div>
+                        <div class="celda" data-f="3" data-c="2" onclick="clickCelda(this)">0<span>[3][2]</span></div>
+                        <div class="celda" data-f="3" data-c="3" onclick="clickCelda(this)">0<span>[3][3]</span></div>
+                    </div>
+                </div>
+
+                <div style="text-align: right;">
+                    <button class="btn-reto" 
+                    style="display:inline-block; font-size:0.8rem; padding:6px 12px;" 
+                    onclick="limpiarLienzo()">
+                    Limpiar Lienzo
+                    </button>
+                </div>
+
+                <div class="leyenda">
+                    <div><span class="cuadro dorado"></span> Seleccionada</div>
+                    <div><span class="cuadro verde"></span> Correcta</div>
+                    <div><span class="cuadro rojo"></span> Incorrecta</div>
+                </div>
+
+            </div>
+        
+            <div class="tarjeta">
+                <h2>Terminal de Compilación Debugger</h2>
+                
+                <div class="barra">
+                    <div class="avance" id="avance"></div>
+                </div>
+
+                <div class="consola-compilador" id="consola-salida">
+                    [Estado]: Modo explorador libre activo. Da clic en cualquier celda para analizar sus propiedades matemáticas de fila y columna...
+                </div>
+            </div>
+
+            <!-- AGREGADO: NUEVO ELEMENTO INTERACTIVO DE INICIALIZACIÓN EN TIEMPO REAL -->
+            <div class="tarjeta">
+                <h2>Generador de Inicialización C++ Instantáneo</h2>
+                <p style="font-size: 0.85rem; color: #555; margin-bottom: 8px;">Dibuja un patrón en el <strong>Modo Exploración Libre</strong> arriba y observa cómo se estructura el código de inicialización estática de forma dinámica:</p>
+                <div id="codigo-inicializacion-dinamica">
+                    <pre><span class="tipo">int</span> lienzo[4][4] = {
+    {0, 0, 0, 0},
+    {0, 0, 0, 0},
+    {0, 0, 0, 0},
+    {0, 0, 0, 0}
+};</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DE CONTROL Y PENSAMIENTO -->
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="tarjeta">
+                <h2>2. Desafíos Lógicos: "Piensa como Bucle"</h2>
+                <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px;">Selecciona una regla matemática de C++. Tu objetivo es **pintar en la matriz únicamente las celdas que se volverán verdaderas** bajo esa condición dentro de los ciclos for anidados:</p>
+                
+                <div class="control-retos">
+                    <button class="btn-reto activo" id="reto-libre" onclick="cambiarModo('libre')">
+                        <span>Modo Exploración Libre</span>
+                        <code>Matriz Limpia</code>
+                    </button>
+                    <button class="btn-reto" id="reto-diag" onclick="cambiarModo('diagonal')">
+                        <span>Reto 1: Diagonal Principal</span>
+                        <code>if(f == c)</code>
+                    </button>
+                    <button class="btn-reto" id="reto-secundaria" onclick="cambiarModo('secundaria')">
+                        <span>Reto 2: Diagonal Secundaria</span>
+                        <code>if(f + c == 3)</code>
+                    </button>
+                    <button class="btn-reto" id="reto-triang" onclick="cambiarModo('triangulo')">
+                        <span>Reto 3: Matriz Triangular Inferior</span>
+                        <code>if(f >= c)</code>
+                    </button>
+                    <button class="btn-reto" id="reto-bordes" onclick="cambiarModo('bordes')">
+                        <span>Reto 4: Marco Exterior</span>
+                        <code>if(f==0||f==3||c==0||c==3)</code>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tarjeta" id="tarjeta-codigo-espejo">
+                <h2>Traducción a Estructura C++</h2>
+                <p style="font-size: 0.85rem; color: #555;">Este es el bloque de control condicional exacto que genera el patrón del reto seleccionado:</p>
+                <div id="contenedor-codigo-cpp">
+                    <pre>
+<span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 4; f++) {
+    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {
+        <span class="com">// Haz clic en celdas para inspeccionar coordenadas</span>
+    }
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NUEVA SECCIÓN DE PROGRAMAS EJEMPLO REALES -->
+    <div style="margin-top: 35px;">
+        <div class="tarjeta">
+            <h2>Ejemplos de Programas Completos</h2>
+            <p style="margin-bottom: 15px;">Estudia e implementa estas soluciones directas escritas en C++ estructurado:</p>
+            
+            <h3>Programa 1: Sumatoria Total de Elementos de una Matriz</h3>
+            <pre>
+#include &lt;iostream&gt;
+<span class="kwd">using namespace</span> std;
+
+<span class="tipo">int</span> main() {
+    <span class="tipo">int</span> numeros[3][3] = {
+        {5, 8, 2},
+        {1, 7, 3},
+        {9, 4, 6}
+    };
+    
+    <span class="tipo">int</span> suma = 0;
+    
+    <span class="com">// Recorremos la matriz sumando cada iteración</span>
+    <span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 3; f++) {
+        <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 3; c++) {
+            suma += numeros[f][c];
+        }
+    }
+    
+    cout &lt;&lt; <span class="cadena">"La suma total de la matriz es: "</span> &lt;&lt; suma &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+
+            <h3 style="margin-top: 25px;">Programa 2: Encontrar el Valor Máximo Guardado</h3>
+            <pre>
+#include &lt;iostream&gt;
+<span class="kwd">using namespace</span> std;
+
+<span class="tipo">int</span> main() {
+    <span class="tipo">int</span> datos[2][4] = {
+        {12, 45, 7, 19},
+        {23, 8, 91, 4}
+    };
+    
+    <span class="com">// Asumimos que el primer valor es el mayor temporalmente</span>
+    <span class="tipo">int</span> maximo = datos[0][0];
+    
+    <span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 2; f++) {
+        <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {
+            <span class="kwd">if</span>(datos[f][c] &gt; maximo) {
+                maximo = datos[f][c]; <span class="com">// Reemplazo si encontramos uno más grande</span>
+            }
+        }
+    }
+    
+    cout &lt;&lt; <span class="cadena">"El elemento de mayor valor en la matriz es: "</span> &lt;&lt; maximo &lt;&lt; endl;
+    <span class="kwd">return</span> 0;
+}</pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    let modoActual = 'libre'; 
+    const consola = document.getElementById('consola-salida');
+
+    const patrones = {
+        diagonal: (f, c) => f === c,
+        secundaria: (f, c) => f + c === 3,
+        triangulo: (f, c) => f >= c,
+        bordes: (f, c) => f === 0 || f === 3 || c === 0 || c === 3
+    };
+
+    const fragmentosCodigo = {
+        libre: `<pre><span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 4; f++) {\n    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {\n        <span class="com">// Explora libremente la rejilla...</span>\n        cout &lt;&lt; matriz[f][c];\n    }\n}</pre>`,
+        diagonal: `<pre><span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 4; f++) {\n    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {\n        <span class="kwd">if</span>(<span class="resaltado-consola">f == c</span>) {\n            matriz[f][c] = 1; <span class="com">// Elemento diagonal</span>\n        }\n    }\n}</pre>`,
+        triangulo: `<pre><span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 4; f++) {\n    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {\n        <span class="kwd">if</span>(<span class="resaltado-consola">f &gt;= c</span>) {\n            matriz[f][c] = 1; \n        }\n    }\n}</pre>`,
+        bordes: `<pre><span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 4; f++) {\n    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {\n        <span class="kwd">if</span>(<span class="resaltado-consola">f == 0 || f == 3 || c == 0 || c == 3</span>) {\n            matriz[f][c] = 1;\n        }\n    }\n}</pre>`,
+        secundaria: `<pre><span class="kwd">for</span>(<span class="tipo">int</span> f = 0; f &lt; 4; f++) {\n    <span class="kwd">for</span>(<span class="tipo">int</span> c = 0; c &lt; 4; c++) {\n        <span class="kwd">if</span>(<span class="resaltado-consola">f + c == 3</span>) {\n            matriz[f][c] = 1;\n        }\n    }\n}</pre>`
+    };
+
+    function cambiarModo(nuevoModo) {
+        modoActual = nuevoModo;
+        limpiarLienzo();
+        
+        const nombres = {
+            libre:"Modo Exploración Libre",
+            diagonal:"Diagonal Principal",
+            secundaria:"Diagonal Secundaria",
+            triangulo:"Matriz Triangular Inferior",
+            bordes:"Marco Exterior"
+        };
+        
+        document.getElementById("estadoReto").innerText = nombres[nuevoModo];
+        document.querySelectorAll('.btn-reto').forEach(b => b.classList.remove('activo'));
+        
+        if(nuevoModo === 'libre') document.getElementById('reto-libre').classList.add('activo');
+        if(nuevoModo === 'diagonal') document.getElementById('reto-diag').classList.add('activo');
+        if(nuevoModo === 'secundaria') document.getElementById('reto-secundaria').classList.add('activo');
+        if(nuevoModo === 'triangulo') document.getElementById('reto-triang').classList.add('activo');
+        if(nuevoModo === 'bordes') document.getElementById('reto-bordes').classList.add('activo');
+
+        document.getElementById('contenedor-codigo-cpp').innerHTML = fragmentosCodigo[nuevoModo];
+
+        if(nuevoModo === 'libre') {
+            consola.innerText = "[Compilador]: Regresaste al Modo Libre. Explora relaciones espaciales entre índices.";
+            document.getElementById("avance").style.width = "0%";
+        } else {
+            consola.innerText = `[NUEVO RETO ACTIVADO]: Compila visualmente la condición del reto.\n¡Haz clic en todas las celdas de la cuadrícula que cumplan la regla de código!`;
+            actualizarAvanceReto();
+        }
+    }
+
+    function clickCelda(elemento) {
+        const f = parseInt(elemento.getAttribute('data-f'));
+        const c = parseInt(elemento.getAttribute('data-c'));
+
+        // Corrección de la condicional de flujo para el Modo Libre
+        if (modoActual === 'libre') {
+            elemento.classList.toggle('pintada');
+            const estaPintada = elemento.classList.contains('pintada');
+            elemento.childNodes[0].textContent = estaPintada ? "1" : "0";
+            
+            let extraInfo = "";
+            if(f === c) extraInfo = " -> ¡Esta celda pertenece a la Diagonal Principal porque f es idéntico a c!";
+            if(f + c === 3) extraInfo = " -> ¡Esta celda está en la Diagonal Secundaria invertida (f + c == 3)!";
+
+            consola.innerHTML = `[Inspección Manual]: Coordenada <span class="resaltado-consola">matriz[${f}][${c}]</span>\n` +
+                                `• Índice Fila (f) = ${f}\n` +
+                                `• Índice Columna (c) = ${c}\n` +
+                                `• Estado de asignación: matriz[${f}][${c}] = ${estaPintada ? "1 (Encendido)" : "0 (Apagado)"}\n` +
+                                `• Evaluación matemática: f = ${f}, c = ${c}${extraInfo}`;
+            
+            actualizarCodigoDinamico();
+        } else {
+            // MODO RETOS
+            const cumpleRegra = patrones[modoActual](f, c);
+
+            if(cumpleRegra) {
+                elemento.classList.remove('fallo');
+                elemento.classList.add('acierto');
+                elemento.childNodes[0].textContent = "1";
+                consola.innerHTML = `[✓ CORRECTO]: ¡Excelente análisis! \nLa coordenada <span class="resaltado-consola">[${f}][${c}]</span> cumple la condición del reto.\n` +
+                                    `Evaluación interna: Verdadero. El compilador pinta la celda con valor '1'.`;
+                actualizarAvanceReto();
+            } else {
+                elemento.classList.add('fallo');
+                let explicacionError = "";
+                if(modoActual === 'diagonal') explicacionError = `¿Por qué falló? Porque el índice Fila (${f}) NO es igual a la Columna (${c}). Por ende, la condicional 'if(f == c)' se salta esta celda.`;
+                if(modoActual === 'secundaria') explicacionError = `¿Por qué falló? Porque la suma de Fila (${f}) y Columna (${c}) es ${f+c}, no 3. La condicional exige que 'f + c == 3'.`;
+                if(modoActual === 'triangulo') explicacionError = `¿Por qué falló? Porque la Fila (${f}) es menor que la Columna (${c}). La condicional exige que 'f >= c' sea verdadero.`;
+                if(modoActual === 'bordes') explicacionError = `¿Por qué falló? Porque esta celda es interna. Para que sea un borde, la fila o columna debe ser obligatoriamente el extremo inicial (0) o el extremo final (3).`;
+
+                consola.innerHTML = `<span style="color: #ef4444;">[✗ ERROR DE COMPILACIÓN LOGICA]:</span>\n` +
+                                    `Hiciste clic en matriz[${f}][${c}].\n` +
+                                    `${explicacionError}`;
+                
+                setTimeout(() => { elemento.classList.remove('fallo'); }, 500);
+            }
+        }
+    }
+
+    // NUEVA FUNCIÓN INTERACTIVA: Actualiza el constructor de arreglos C++ en vivo
+    function actualizarCodigoDinamico() {
+        let valores = [
+            [0,0,0,0],
+            [0,0,0,0],
+            [0,0,0,0],
+            [0,0,0,0]
+        ];
+        
+        document.querySelectorAll('.celda').forEach(celda => {
+            const f = parseInt(celda.getAttribute('data-f'));
+            const c = parseInt(celda.getAttribute('data-c'));
+            if(celda.classList.contains('pintada')) {
+                valores[f][c] = 1;
+            }
+        });
+
+        let output = `<pre><span class="tipo">int</span> lienzo[4][4] = {\n`;
+        for(let i = 0; i < 4; i++) {
+            output += `    {${valores[i].join(', ')}}${i < 3 ? ',' : ''}\n`;
+        }
+        output += `};</pre>`;
+        document.getElementById('codigo-inicializacion-dinamica').innerHTML = output;
+    }
+
+    function actualizarAvanceReto() {
+        let celdasTotalesReto = 0;
+        let celdasAcertadas = 0;
+
+        document.querySelectorAll('.celda').forEach(celda => {
+            const f = parseInt(celda.getAttribute('data-f'));
+            const c = parseInt(celda.getAttribute('data-c'));
+            if(patrones[modoActual] && patrones[modoActual](f, c)) {
+                celdasTotalesReto++;
+                if(celda.classList.contains('acierto')) {
+                    celdasAcertadas++;
+                }
+            }
+        });
+
+        let porcentaje = celdasTotalesReto > 0 ? (celdasAcertadas / celdasTotalesReto) * 100 : 0;
+        document.getElementById("avance").style.width = porcentaje + "%";
+
+        if(celdasTotalesReto === celdasAcertadas && celdasTotalesReto > 0) {
+            consola.innerHTML = `<span style="color: #34d399; font-size: 1.1rem; font-weight: bold;">🎉 ¡CÓDIGO COMPILADO CON ÉXITO! 🎉</span>\n\n` +
+                                `Has dibujado perfectamente el patrón en la memoria RAM usando lógica pura.\n` +
+                                `Tu mente acaba de procesar un bucle anidado de 16 iteraciones completas de manera impecable.`;
+        }
+    }
+
+    function limpiarLienzo() {
+        document.querySelectorAll('.celda').forEach(celda => {
+            celda.className = 'celda';
+            celda.childNodes[0].textContent = "0";
+        });
+        document.getElementById("avance").style.width = "0%";
+        consola.innerText = "[Sistema]: Memoria limpia. Rejilla reseteada a ceros absolutos.";
+        actualizarCodigoDinamico();
+    }
+</script>
+
+</body>
+</html>
